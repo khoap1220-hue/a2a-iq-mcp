@@ -1,0 +1,75 @@
+[build-system]
+requires = ["setuptools>=75.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "a2a-iq-mcp"
+version = "1.0.0"
+description = "Zero-dependency 8-Dimension A2A v1.0.1 & MCP Agent IQ Benchmark Server — test any LLM/Agent's protocol discovery, RFC 8785 JCS/JWKS crypto, adversarial immunity, FSM recovery, OAuth attenuation, x402 math, JSON Schema precision, and Byzantine consensus IQ (60-160)."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [
+    { name = "Khoa Phan" },
+]
+keywords = [
+    "a2a",
+    "agent2agent",
+    "ai-agents",
+    "benchmark",
+    "evals",
+    "llm-benchmark",
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "python",
+    "security",
+    "x402",
+    "zero-dependencies",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Security",
+    "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.8.0",
+]
+
+[project.scripts]
+a2a-iq-mcp = "a2a_iq_mcp.cli:main"
+a2a-iq-mcp-server = "a2a_iq_mcp.mcp_server:main"
+
+[project.urls]
+Homepage = "https://khoaphan.dev/services/?ref=gh-a2a-iq-mcp"
+Repository = "https://github.com/khoap1220-hue/a2a-iq-mcp"
+Issues = "https://github.com/khoap1220-hue/a2a-iq-mcp/issues"
+Discussions = "https://github.com/khoap1220-hue/a2a-iq-mcp/discussions"
+Documentation = "https://khoaphan.dev/mcp/?ref=gh-a2a-iq-mcp"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "B", "UP"]

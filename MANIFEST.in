@@ -1,0 +1,15 @@
+include LICENSE
+include README.md
+include CHANGELOG.md
+include server.json
+include glama.json
+include Dockerfile
+include a2a_iq_launcher.py
+recursive-include assets *.svg
+recursive-include src *.py
+recursive-include tests *.py
+prune dist
+prune build
+prune pytest_tmp
+prune pytest_cache
+global-exclude __pycache__ *.py[cod]

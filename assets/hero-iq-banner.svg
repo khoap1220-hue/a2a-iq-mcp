@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="280" viewBox="0 0 960 280" role="img" aria-label="a2a-iq-mcp — Zero-Dependency 8-Dimension A2A v1.0.1 and MCP Agent IQ Benchmark Suite">
+  <defs>
+    <linearGradient id="heroBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070b14"/>
+      <stop offset="55%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#0b2420"/>
+    </linearGradient>
+    <linearGradient id="accentBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00e5a3"/>
+      <stop offset="50%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="280" rx="18" fill="url(#heroBg)" stroke="#1e293b" stroke-width="2"/>
+  <rect x="36" y="34" width="290" height="26" rx="13" fill="#0d2e26" stroke="#00e5a3" stroke-width="1"/>
+  <text x="181" y="51" text-anchor="middle" fill="#00e5a3" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" font-weight="700">OFFICIAL MCP REGISTRY • ZERO DEPENDENCIES</text>
+
+  <text x="36" y="104" fill="#f8fafc" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="38" font-weight="800">a2a-iq-mcp <tspan fill="#38bdf8" font-size="22" font-weight="700">v1.0.0</tspan></text>
+  <text x="36" y="138" fill="#cbd5e1" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" font-weight="500">8-Dimension Deterministic IQ &amp; Security Conformance Benchmark for A2A v1.0.1 + MCP Agents</text>
+
+  <rect x="36" y="158" width="540" height="4" rx="2" fill="url(#accentBar)"/>
+
+  <g font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11.5" fill="#94a3b8">
+    <rect x="36" y="180" width="172" height="32" rx="8" fill="#111827" stroke="#1f2937"/>
+    <text x="122" y="200" text-anchor="middle" fill="#e2e8f0">D1 Discovery • D2 JCS</text>
+
+    <rect x="218" y="180" width="184" height="32" rx="8" fill="#111827" stroke="#1f2937"/>
+    <text x="310" y="200" text-anchor="middle" fill="#e2e8f0">D3 Poison • D4 Task FSM</text>
+
+    <rect x="412" y="180" width="164" height="32" rx="8" fill="#111827" stroke="#1f2937"/>
+    <text x="494" y="200" text-anchor="middle" fill="#e2e8f0">D5 OAuth • D6 x402</text>
+
+    <rect x="36" y="222" width="260" height="32" rx="8" fill="#111827" stroke="#1f2937"/>
+    <text x="166" y="242" text-anchor="middle" fill="#e2e8f0">D7 JSON Schema • D8 Byzantine</text>
+
+    <rect x="306" y="222" width="270" height="32" rx="8" fill="#0d2e26" stroke="#00e5a3"/>
+    <text x="441" y="242" text-anchor="middle" fill="#00e5a3" font-weight="700">6 Read-Only Tools • 0 API Keys</text>
+  </g>
+
+  <rect x="622" y="34" width="302" height="212" rx="14" fill="#0b1120" stroke="#1e293b" stroke-width="1.5"/>
+  <text x="773" y="64" text-anchor="middle" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.2">CALIBRATED AGENT IQ SCALE</text>
+  <text x="773" y="122" text-anchor="middle" fill="#00e5a3" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="54" font-weight="800">60–160</text>
+  <text x="773" y="148" text-anchor="middle" fill="#94a3b8" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12.5">Mean = 100 • SD = 15 • HMAC Anti-Cheat</text>
+  <line x1="648" y1="168" x2="898" y2="168" stroke="#1e293b" stroke-width="1"/>
+  <text x="773" y="194" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" font-weight="700">S+ (&gt;=145) | S (&gt;=130) | A (&gt;=115)</text>
+  <text x="773" y="218" text-anchor="middle" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11.5">1-Click .mcpb • uvx .whl • Docker</text>
+</svg>
