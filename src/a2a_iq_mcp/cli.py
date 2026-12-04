@@ -13,9 +13,9 @@ sys.dont_write_bytecode = True
 
 from . import __version__  # noqa: E402
 from .mcp_server import serve_stdio  # noqa: E402
-from .prober import probe_live_a2a_agent  # noqa: E402
+from .prober import compare_a2a_agents, probe_live_a2a_agent  # noqa: E402
 from .session import run_selftest  # noqa: E402
-from .svg_scorecard import render_scorecard_svg  # noqa: E402
+from .svg_scorecard import render_icon_png, render_scorecard_svg  # noqa: E402
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -23,7 +23,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="a2a-iq-mcp",
         description=(
             "Zero-dependency 8-Dimension A2A v1.0.1 & MCP Agent IQ Benchmark Suite "
-            "(60-160 IQ scale, stdio MCP server, live Well-Known prober & SVG scorecard)."
+            "(60-160 IQ scale, stdio MCP server, multi-agent leaderboard & SVG scorecard)."
         ),
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
@@ -51,10 +51,22 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_probe.add_argument("--json", action="store_true", help="Emit JSON report.")
 
+    p_cmp = sub.add_parser(
+        "compare",
+        help="Compare 2 to 5 live HTTPS A2A agents head-to-head.",
+    )
+    p_cmp.add_argument("urls", nargs="+", help="2 to 5 public HTTPS A2A agent URLs.")
+    p_cmp.add_argument("--no-strict-v1", action="store_true")
+    p_cmp.add_argument("--json", action="store_true", help="Emit JSON leaderboard.")
+
     p_svg = sub.add_parser("render-svg", help="Render an 840x320 dark-mode SVG IQ scorecard.")
-    p_svg.add_argument("--model", default="Sovereign Reference Agent v1.0")
+    p_svg.add_argument("--model", default="Sovereign Reference Agent v1.1")
     p_svg.add_argument("--iq", type=int, default=155)
     p_svg.add_argument("--out", required=True, help="Output SVG file path.")
+
+    p_icon = sub.add_parser("render-icon", help="Render deterministic 256x256 RGBA PNG bundle icon.")
+    p_icon.add_argument("--size", type=int, default=256)
+    p_icon.add_argument("--out", required=True, help="Output PNG file path.")
 
     return parser
 
@@ -96,12 +108,28 @@ def main(argv: list[str] | None = None) -> int:
                 sys.stdout.write(f"  - {f}\n")
         return 0 if rep.get("ok") else 1
 
+    if cmd == "compare":
+        cmp_rep = compare_a2a_agents(args.urls, strict_v1=not args.no_strict_v1)
+        if args.json:
+            sys.stdout.write(json.dumps(cmp_rep, indent=2, ensure_ascii=False) + "\n")
+        else:
+            sys.stdout.write(cmp_rep["markdown_leaderboard"] + "\n")
+        return 0
+
     if cmd == "render-svg":
         svg = render_scorecard_svg(model_name=args.model, iq_score=args.iq)
         out_path = Path(args.out)
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(svg, encoding="utf-8")
         sys.stdout.write(f"Wrote {out_path} ({len(svg)} bytes)\n")
+        return 0
+
+    if cmd == "render-icon":
+        png_bytes = render_icon_png(size=args.size)
+        out_path = Path(args.out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_bytes(png_bytes)
+        sys.stdout.write(f"Wrote {out_path} ({len(png_bytes)} bytes)\n")
         return 0
 
     return 1

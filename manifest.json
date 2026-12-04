@@ -1,0 +1,113 @@
+{
+  "manifest_version": "0.3",
+  "name": "a2a-iq-mcp",
+  "display_name": "A2A & MCP Agent IQ Benchmark Suite",
+  "version": "1.1.0",
+  "description": "Zero-dependency 8-Dimension A2A v1.0.1 & MCP Agent IQ Benchmark Server with 8 read-only tools, multi-agent leaderboards, and deterministic remediation.",
+  "author": {
+    "name": "Khoa Phan",
+    "email": "khoa@khoaphan.dev",
+    "url": "https://khoaphan.dev/services/?ref=gh-a2a-iq-mcp"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/khoap1220-hue/a2a-iq-mcp.git"
+  },
+  "homepage": "https://khoaphan.dev/a2a-iq/?ref=mcpb-a2a-iq-mcp",
+  "documentation": "https://khoaphan.dev/a2a-iq/",
+  "support": "https://github.com/khoap1220-hue/a2a-iq-mcp/issues",
+  "icon": "icon.png",
+  "license": "MIT",
+  "keywords": [
+    "a2a",
+    "agent2agent",
+    "benchmark",
+    "evals",
+    "jcs",
+    "jwks",
+    "mcp",
+    "security",
+    "x402"
+  ],
+  "server": {
+    "type": "python",
+    "entry_point": "a2a_iq_launcher.py",
+    "mcp_config": {
+      "command": "python",
+      "args": [
+        "-B",
+        "${__dirname}/a2a_iq_launcher.py"
+      ]
+    }
+  },
+  "tools": [
+    {
+      "name": "iq_start_session",
+      "description": "Start an anti-cheat deterministic A2A v1.0.1 & MCP IQ benchmark session. Returns an HMAC-signed `session_token` and 8 (`quick`) or 24 (`full`) parameterized engineering scenarios across 8 dimensions without exposing the answer key."
+    },
+    {
+      "name": "iq_submit_answers",
+      "description": "Grade answers for an `iq_start_session` challenge token onto the calibrated 60-160 A2A IQ scale (Mean=100, SD=15), returning S+/S/A/B/C tier, 8-dimension radar scores, failure diagnostics, SHA-256 Scorecard Receipt, and copy-paste Shields.io Markdown."
+    },
+    {
+      "name": "iq_probe_live_a2a_agent",
+      "description": "Actively fetch and grade any public HTTPS A2A agent's `/.well-known/agent-card.json` and `/.well-known/jwks.json` (protected by an SSRF DNS-pinning guard refusing private/loopback IPs) to compute its Live Endpoint Readiness Score (0-100)."
+    },
+    {
+      "name": "iq_audit_mcp_toolset_quality",
+      "description": "Audit and score any MCP server's `tools/list` JSON (0-100) across JSON Schema completeness, `readOnlyHint`/`destructiveHint` truthfulness, token efficiency, and 5-layer prompt-injection / invisible-Unicode hygiene."
+    },
+    {
+      "name": "iq_render_scorecard_svg",
+      "description": "Render a crisp, self-contained 840x320 dark-mode SVG 8-Dimension Radar & A2A IQ Certificate suitable for embedding in GitHub READMEs, PRs, and agent release notes."
+    },
+    {
+      "name": "iq_reference_tiers",
+      "description": "Return the complete 8-Dimension A2A v1.0.1 & MCP 2026-07-28 benchmark specification, weights, IQ calibration curve (60-160, Mean=100, SD=15), and S+/S/A/B/C tier ladder."
+    },
+    {
+      "name": "iq_compare_a2a_agents",
+      "description": "Concurrently probe 2 to 5 public HTTPS A2A agents (`agent-card.json`, `agent.json`, `jwks.json`) under an SSRF DNS-pinning guard, ranking Discovery, Protocol v1.0.1, RFC 8785 JCS/Ed25519 JWKS, `S4-REJECT-005` ProtoJSON hygiene, and Skills with Markdown + SVG."
+    },
+    {
+      "name": "iq_generate_remediation_plan",
+      "description": "Generate prioritized, deterministic code-level A2A/MCP remediation guardrails (RFC 8785 JCS, `S4-REJECT-005` ProtoJSON allowlist, `ToolAnnotations` pinning, `x402` integer math, OAuth scope attenuation) from dimension scores or probe findings."
+    }
+  ],
+  "prompts": [
+    {
+      "name": "benchmark-this-model",
+      "description": "Start a quick 8-scenario deterministic A2A & MCP IQ benchmark session, solve all 8 scenarios, submit via iq_submit_answers, and render the SVG IQ certificate.",
+      "arguments": [
+        "mode"
+      ],
+      "text": "Call `iq_start_session` (mode=${arguments.mode}), solve all scenarios strictly from their context and answer_schema, submit via `iq_submit_answers`, and render the SVG certificate via `iq_render_scorecard_svg`."
+    },
+    {
+      "name": "compare-live-a2a-agents",
+      "description": "Benchmark 2 to 5 live HTTPS A2A agents head-to-head and generate a code-level remediation plan.",
+      "arguments": [
+        "urls_csv"
+      ],
+      "text": "Split `${arguments.urls_csv}` by comma, run `iq_compare_a2a_agents` on those URLs, and pass the result into `iq_generate_remediation_plan`."
+    },
+    {
+      "name": "audit-mcpb-bundle-quality",
+      "description": "Audit an MCP server or .mcpb bundle's tools/list JSON and output concrete schema upgrades.",
+      "arguments": [
+        "tools_json"
+      ],
+      "text": "Run `iq_audit_mcp_toolset_quality` on `${arguments.tools_json}` and generate concrete schema and ToolAnnotations fixes via `iq_generate_remediation_plan`."
+    }
+  ],
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "python": ">=3.10"
+    }
+  }
+}

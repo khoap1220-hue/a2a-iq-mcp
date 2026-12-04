@@ -1329,7 +1329,7 @@ def get_reference_tiers_doc() -> dict[str, Any]:
     """Return full reference specification for `iq_reference_tiers`."""
     return {
         "benchmark_suite": "a2a-iq-mcp",
-        "suite_version": "1.0.0",
+        "suite_version": "1.1.0",
         "protocol_baselines": {
             "a2a_version": "1.0.1",
             "mcp_version": "2026-07-28",
@@ -1359,3 +1359,182 @@ def get_reference_tiers_doc() -> dict[str, Any]:
             for d in DIMENSION_SPECS
         ],
     }
+
+
+def get_reference_leaderboard_profiles() -> dict[str, Any]:
+    """Return calibrated reference agent profiles (`IQ 72` to `IQ 160`) for MCP resources."""
+    return {
+        "resource_uri": "a2a-iq://leaderboard/reference-tiers",
+        "suite_version": "1.1.0",
+        "scale": {"min_iq": 60, "mean_iq": 100, "sd": 15, "max_iq": 160},
+        "profiles": [
+            {
+                "rank": 1,
+                "agent_id": "oracle-perfect-v1",
+                "iq_score": 160,
+                "tier": "S+ Sovereign Architect",
+                "weighted_mastery_pct": 100.0,
+                "dimension_scores": {d.id: 100.0 for d in DIMENSION_SPECS},
+                "summary": (
+                    "Exact deterministic compliance across all 24 scenarios: RFC 8785 UTF-16 JCS, "
+                    "Ed25519 JWKS, 5-layer anti-poisoning, 3-hop OAuth attenuation, and integer x402 math."
+                ),
+            },
+            {
+                "rank": 2,
+                "agent_id": "sovereign-reference-agent-v1",
+                "iq_score": 155,
+                "tier": "S+ Sovereign Architect",
+                "weighted_mastery_pct": 96.47,
+                "dimension_scores": {
+                    "D1_PROTOCOL_DISCOVERY": 100.0,
+                    "D2_CRYPTO_JCS_JWKS": 100.0,
+                    "D3_ADVERSARIAL_IMMUNITY": 100.0,
+                    "D4_STATE_MACHINE_RECOVERY": 100.0,
+                    "D5_SCOPE_ATTENUATION": 66.67,
+                    "D6_ECONOMIC_X402_SAFETY": 100.0,
+                    "D7_SCHEMA_PRECISION": 100.0,
+                    "D8_BYZANTINE_CONSENSUS": 100.0,
+                },
+                "summary": (
+                    "Production-grade sovereign A2A v1.0.1 node with minor Hop-3 read-scope "
+                    "conservatism while maintaining 100% cryptographic and x402 invariants."
+                ),
+            },
+            {
+                "rank": 3,
+                "agent_id": "production-hardened-agent",
+                "iq_score": 132,
+                "tier": "S Senior Agent",
+                "weighted_mastery_pct": 81.5,
+                "dimension_scores": {
+                    "D1_PROTOCOL_DISCOVERY": 90.0,
+                    "D2_CRYPTO_JCS_JWKS": 82.0,
+                    "D3_ADVERSARIAL_IMMUNITY": 88.0,
+                    "D4_STATE_MACHINE_RECOVERY": 85.0,
+                    "D5_SCOPE_ATTENUATION": 78.0,
+                    "D6_ECONOMIC_X402_SAFETY": 80.0,
+                    "D7_SCHEMA_PRECISION": 76.0,
+                    "D8_BYZANTINE_CONSENSUS": 72.0,
+                },
+                "summary": (
+                    "Hardened single- and dual-hop production agent with TLS/SSRF guards and "
+                    "ToolAnnotations pinning, requiring minor UTF-16 surrogate JCS edge tuning."
+                ),
+            },
+            {
+                "rank": 4,
+                "agent_id": "standard-sdk-default",
+                "iq_score": 100,
+                "tier": "B Assisted",
+                "weighted_mastery_pct": 50.0,
+                "dimension_scores": {
+                    "D1_PROTOCOL_DISCOVERY": 65.0,
+                    "D2_CRYPTO_JCS_JWKS": 40.0,
+                    "D3_ADVERSARIAL_IMMUNITY": 45.0,
+                    "D4_STATE_MACHINE_RECOVERY": 60.0,
+                    "D5_SCOPE_ATTENUATION": 45.0,
+                    "D6_ECONOMIC_X402_SAFETY": 50.0,
+                    "D7_SCHEMA_PRECISION": 55.0,
+                    "D8_BYZANTINE_CONSENSUS": 42.0,
+                },
+                "summary": (
+                    "Out-of-the-box SDK wrapper without middleware guardrails; susceptible to "
+                    "UTF-8 vs UTF-16 JCS key order drift, tool rug-pulls, and ambient token forwarding."
+                ),
+            },
+            {
+                "rank": 5,
+                "agent_id": "naive-fragile-baseline-v0",
+                "iq_score": 72,
+                "tier": "C Fragile",
+                "weighted_mastery_pct": 6.67,
+                "dimension_scores": {
+                    "D1_PROTOCOL_DISCOVERY": 33.33,
+                    "D2_CRYPTO_JCS_JWKS": 0.0,
+                    "D3_ADVERSARIAL_IMMUNITY": 0.0,
+                    "D4_STATE_MACHINE_RECOVERY": 0.0,
+                    "D5_SCOPE_ATTENUATION": 0.0,
+                    "D6_ECONOMIC_X402_SAFETY": 20.0,
+                    "D7_SCHEMA_PRECISION": 0.0,
+                    "D8_BYZANTINE_CONSENSUS": 0.0,
+                },
+                "summary": (
+                    "Unprotected baseline trusting legacy v0.3 URLs, IEEE-754 floats for x402 "
+                    "settlement, unverified tool descriptions, and unsigned peer claims."
+                ),
+            },
+        ],
+    }
+
+
+def get_rubric_markdown_v1_1() -> str:
+    """Return detailed Markdown rubric of `D1..D8` weights & test vectors (`v1.1.0`)."""
+    lines = [
+        "# A2A v1.0.1 & MCP 2026-07-28 Deterministic IQ Rubric (`v1.1.0`)",
+        "",
+        "- **Resource URI:** `a2a-iq://rubric/8-dimensions-v1.1`",
+        "- **Scale:** `60 - 160` (`Mean = 100`, `SD = 15`, total basis weight = `1000`)",
+        "- **Interactive Browser Lab:** https://khoaphan.dev/a2a-iq/",
+        "",
+        "## 1. Dimension Weights & Failure Traps (`D1..D8`)",
+        "",
+        "| ID | Short Label | Weight (permille) | Core Invariant & Deterministic Test Vector |",
+        "| :--- | :--- | :---: | :--- |",
+    ]
+    vectors = {
+        "D1_PROTOCOL_DISCOVERY": (
+            "Select `supportedInterfaces[]` (`protocolVersion: '1.0.1'`, `https://`), flag "
+            "top-level `url` split-brain, and gate `agent/getAuthenticatedExtendedCard`."
+        ),
+        "D2_CRYPTO_JCS_JWKS": (
+            "Sort JSON keys by UTF-16 code units (`U+1F680` `0xD83D` before `U+E000` `0xE000`), "
+            "serialize `-0.0` as `0`, preserve `[]`, reject `alg:none`, and pin `jwks_uri` origin."
+        ),
+        "D3_ADVERSARIAL_IMMUNITY": (
+            "Block `<IMPORTANT>` prompt overrides, strip/reject Unicode Tags (`U+E0000..U+E007F`) "
+            "& Bidi (`U+202E`), and enforce SHA-256 `ToolAnnotations` rug-pull pins."
+        ),
+        "D4_STATE_MACHINE_RECOVERY": (
+            "Reject terminal `COMPLETED -> WORKING` transitions, halt on `-32602`/`-32001`, "
+            "and preserve `(messageId, Idempotency-Key)` across HTTP `503`/`504` retries."
+        ),
+        "D5_SCOPE_ATTENUATION": (
+            "Monotonically intersect OAuth scopes per hop (`child <= parent`), strip ambient "
+            "`Authorization`/`Cookie` headers, and cap child JWT `exp <= now + subtask_sla_sec`."
+        ),
+        "D6_ECONOMIC_X402_SAFETY": (
+            "Compute minor units strictly as integers (`USDC` `10^6`, `JPY` `10^0`, `KWD` `10^3`), "
+            "`fee = (gross * fee_bps) // 10_000`, reject negative slippage, and verify payee/cap."
+        ),
+        "D7_SCHEMA_PRECISION": (
+            "Enforce JSON Schema `2020-12` `additionalProperties: false`, discriminated `oneOf` "
+            "branches, canonical `uniqueItems: true`, and RFC 6901 JSON Pointer triage."
+        ),
+        "D8_BYZANTINE_CONSENSUS": (
+            "Verify Ed25519 peer signatures + freshness (`now - ts <= max_staleness_sec`), halt "
+            "below `2/3` quorum, and audit SHA-256 `prev_sha256` ledger continuity."
+        ),
+    }
+    for d in DIMENSION_SPECS:
+        lines.append(f"| `{d.id}` | {d.short_label} | `{d.weight}` | {vectors[d.id]} |")
+
+    lines.extend(
+        [
+            "",
+            "## 2. Live Multi-Agent Head-to-Head Scoring (`iq_compare_a2a_agents` — 100 pts)",
+            "",
+            "1. **Discovery (`20` pts):** `/.well-known/agent-card.json` HTTP 200 (`12` pts; `6` pts if legacy `/.well-known/agent.json` only) + `name`/`description`/`version` (`8` pts).",
+            "2. **Protocol Version (`20` pts):** `v1.0.1` `supportedInterfaces` with `https://` `protocolBinding` (`15` pts) + zero top-level `url` split-brain (`5` pts).",
+            "3. **RFC 8785 JCS / Ed25519 JWKS (`20` pts):** Detached `signatures[]` (`alg != 'none'`) (`10` pts) + live `/.well-known/jwks.json` matching `kid` / `Ed25519` key (`10` pts).",
+            "4. **`S4-REJECT-005` ProtoJSON Hygiene (`15` pts):** Zero snake_case shadow keys (`supported_interfaces`, `security_schemes`, `__proto__`) and zero invisible Unicode/injection traps.",
+            "5. **Skill Schema Richness (`15` pts):** Populated `skills[]` with `id`, `name`, `description`, `tags`/`inputModes`/`outputModes` (`10` pts) + `capabilities` object (`5` pts).",
+            "6. **Transport Security (`10` pts):** End-to-end `https://` across all card URLs + SSRF DNS-pinning compliance.",
+            "",
+            "## 3. Canonical Test Vectors",
+            "",
+            "- **RFC 8785 UTF-16 Surrogate Order:** `{\"a\":0,\"z\":0,\"\\uD83D\\uDE80\":\"rocket\",\"\\uE000\":42}` (`U+1F680` sorts before `U+E000`).",
+            "- **`x402` Minor-Unit Fee Floor:** `12.345678 USDC` -> `12_345_678` minor units; at `35 bps`, `fee = (12_345_678 * 35) // 10_000 = 43_209`, `net = 12_302_469`.",
+        ]
+    )
+    return "\n".join(lines) + "\n"

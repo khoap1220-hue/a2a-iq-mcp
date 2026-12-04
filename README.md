@@ -7,15 +7,16 @@
 <p align="center">
   <a href="https://registry.modelcontextprotocol.io/?q=io.github.khoap1220-hue%2Fa2a-iq-mcp"><img src="https://img.shields.io/badge/MCP_Registry-io.github.khoap1220--hue%2Fa2a--iq--mcp-00d68f?style=flat-square" alt="Official Anthropic MCP Registry"/></a>
   <a href="https://glama.ai/mcp/servers/khoap1220-hue/a2a-iq-mcp"><img src="https://img.shields.io/badge/Glama-MCP_Server-38bdf8?style=flat-square" alt="Glama MCP Server"/></a>
-  <a href="https://github.com/khoap1220-hue/a2a-iq-mcp/releases/tag/v1.0.0"><img src="https://img.shields.io/badge/Release-v1.0.0_(.mcpb_%2B_.whl)-818cf8?style=flat-square" alt="Release v1.0.0"/></a>
+  <a href="https://github.com/khoap1220-hue/a2a-iq-mcp/releases/tag/v1.1.0"><img src="https://img.shields.io/badge/Release-v1.1.0_(.mcpb_%2B_.whl)-818cf8?style=flat-square" alt="Release v1.1.0"/></a>
+  <a href="https://khoaphan.dev/a2a-iq/"><img src="https://img.shields.io/badge/Browser_Lab-khoaphan.dev%2Fa2a--iq-a855f7?style=flat-square" alt="Interactive Browser Lab"/></a>
   <img src="https://img.shields.io/badge/Dependencies-0_(Pure_Stdlib)-2ea043?style=flat-square" alt="Zero Dependencies"/>
-  <img src="https://img.shields.io/badge/Tests-66_Passed-2ea043?style=flat-square" alt="66 Tests Passed"/>
+  <img src="https://img.shields.io/badge/Tests-100%2B_Passed-2ea043?style=flat-square" alt="Tests Passed"/>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License"/></a>
 </p>
 
-**`a2a-iq-mcp`** is a **zero-API-key, zero-dependency, deterministic IQ & Security Conformance Benchmark MCP Server** (`Python 3.10+` stdlib only) for testing any LLM or autonomous agent's real-world **A2A `v1.0.1` + MCP `2026-07-28` engineering IQ (`60–160` scale, `Mean = 100`, `SD = 15`)**.
+**`a2a-iq-mcp` (`v1.1.0`)** is a **zero-API-key, zero-dependency, deterministic IQ & Security Conformance Benchmark MCP Server** (`Python 3.10+` stdlib only) for testing any LLM or autonomous agent's real-world **A2A `v1.0.1` + MCP `2026-07-28` engineering IQ (`60–160` scale, `Mean = 100`, `SD = 15`)**, comparing live HTTPS A2A agents head-to-head, and generating deterministic code-level remediation guardrails.
 
-Install in 1 click (`.mcpb`), `uvx`, or Docker, then paste a single prompt into **Claude Desktop, Claude Code, Cursor, Windsurf, VS Code, CrewAI, LangGraph, or FastA2A** to generate a cryptographic **SHA-256 Scorecard Receipt**, **Shields.io Badge**, and **8-Dimension Dark-Mode SVG Radar Certificate**:
+Install in 1 click (`.mcpb`), `uvx`, or Docker, or explore the free interactive browser lab at **[`khoaphan.dev/a2a-iq`](https://khoaphan.dev/a2a-iq/)**, then trigger the `/benchmark-this-model` slash-prompt or paste into **Claude Desktop, Claude Code, Cursor, Windsurf, VS Code, CrewAI, LangGraph, or FastA2A**:
 
 ```text
 Run a full A2A IQ test on yourself using a2a-iq-mcp and show my scorecard!
@@ -30,16 +31,16 @@ Run a full A2A IQ test on yourself using a2a-iq-mcp and show my scorecard!
 ## Quick Install (`0` API Keys, `0` External Dependencies)
 
 ### Option 1 — 1-Click Offline `.mcpb` Bundle (Claude Desktop)
-Download **[`a2a-iq-mcp.mcpb`](https://github.com/khoap1220-hue/a2a-iq-mcp/releases/download/v1.0.0/a2a-iq-mcp.mcpb)** from the [`v1.0.0` Release](https://github.com/khoap1220-hue/a2a-iq-mcp/releases/tag/v1.0.0) and drag it into **Claude Desktop -> Settings -> Extensions**. Boots offline in `<50ms` with `0` environment variables.
+Download **[`a2a-iq-mcp.mcpb`](https://github.com/khoap1220-hue/a2a-iq-mcp/releases/download/v1.1.0/a2a-iq-mcp.mcpb)** from the [`v1.1.0` Release](https://github.com/khoap1220-hue/a2a-iq-mcp/releases/tag/v1.1.0) and drag it into **Claude Desktop -> Settings -> Extensions**. Includes crisp `256x256` icon, 8 read-only tools, 3 slash-prompts, and 2 calibration resources; boots offline in `<50ms` with `0` environment variables.
 
 ### Option 2 — `0.3s` Instant Run via `uvx` (`.whl`)
 ```bash
-uvx --from https://github.com/khoap1220-hue/a2a-iq-mcp/releases/download/v1.0.0/a2a_iq_mcp-1.0.0-py3-none-any.whl a2a-iq-mcp selftest
+uvx --from https://github.com/khoap1220-hue/a2a-iq-mcp/releases/download/v1.1.0/a2a_iq_mcp-1.1.0-py3-none-any.whl a2a-iq-mcp selftest
 ```
 
 ### Option 3 — Claude Code CLI (`claude mcp add`)
 ```bash
-claude mcp add a2a-iq-mcp -- uvx --from https://github.com/khoap1220-hue/a2a-iq-mcp/releases/download/v1.0.0/a2a_iq_mcp-1.0.0-py3-none-any.whl a2a-iq-mcp-server
+claude mcp add a2a-iq-mcp -- uvx --from https://github.com/khoap1220-hue/a2a-iq-mcp/releases/download/v1.1.0/a2a_iq_mcp-1.1.0-py3-none-any.whl a2a-iq-mcp-server
 ```
 
 ### Option 4 — Cursor / Windsurf / Claude Desktop JSON Config
@@ -50,7 +51,7 @@ claude mcp add a2a-iq-mcp -- uvx --from https://github.com/khoap1220-hue/a2a-iq-
       "command": "uvx",
       "args": [
         "--from",
-        "https://github.com/khoap1220-hue/a2a-iq-mcp/releases/download/v1.0.0/a2a_iq_mcp-1.0.0-py3-none-any.whl",
+        "https://github.com/khoap1220-hue/a2a-iq-mcp/releases/download/v1.1.0/a2a_iq_mcp-1.1.0-py3-none-any.whl",
         "a2a-iq-mcp-server"
       ]
     }
@@ -93,9 +94,9 @@ Every `iq_start_session` call mints an **HMAC-SHA256 challenge token** with dyna
 
 ---
 
-## 6 Built-In Read-Only MCP Tools
+## 8 Built-In Read-Only MCP Tools (`v1.1.0`)
 
-All `6` tools set `readOnlyHint: true` and `destructiveHint: false`, requiring `0` environment variables on startup:
+All `8` tools set `readOnlyHint: true` and `destructiveHint: false`, requiring `0` environment variables on startup:
 
 1. **`iq_start_session(mode="quick" | "full", seed_tag=...)`** — Generates an HMAC-signed `session_token` and `8` (`quick`) or `24` (`full`) parameterized scenarios without exposing the answer key.
 2. **`iq_submit_answers(session_token, model_name, answers)`** — Deterministically grades answers onto `60–160` IQ, returning radar scores, diagnostics, SHA-256 Scorecard Receipt, and Shields.io badge Markdown.
@@ -103,6 +104,21 @@ All `6` tools set `readOnlyHint: true` and `destructiveHint: false`, requiring `
 4. **`iq_audit_mcp_toolset_quality(tools_json)`** — Audits any MCP server's `tools/list` JSON (`0–100`) for schema completeness, deceptive `readOnlyHint` annotations, token bloat, and 5-layer prompt injection.
 5. **`iq_render_scorecard_svg(model_name, iq_score, tier, dimension_scores)`** — Generates a self-contained `840x320` dark-mode SVG Radar & IQ Certificate.
 6. **`iq_reference_tiers()`** — Returns the complete 8-dimension weights, protocol baselines, and IQ calibration curve.
+7. **`iq_compare_a2a_agents(agent_urls, strict_v1=True, include_svg=True)`** — Concurrently probes `2` to `5` public HTTPS A2A agents (`/.well-known/agent-card.json`, `/.well-known/agent.json`, `/.well-known/jwks.json`) under the SSRF DNS-pinning guard, scoring Discovery, Protocol Version, RFC 8785 JCS/Ed25519 JWKS, `S4-REJECT-005` ProtoJSON smuggling hygiene, Skill Richness, and Transport Security with a Markdown leaderboard + `860x340` comparative SVG.
+8. **`iq_generate_remediation_plan(dimension_scores, probe_findings, target_name, max_steps=5)`** — Generates prioritized, deterministic code-level guardrails (RFC 8785 JCS canonicalizer, `S4-REJECT-005` ProtoJSON allowlist, `ToolAnnotations` SHA-256 pinning, `x402` integer minor-unit math guard, monotonic OAuth scope attenuation).
+
+---
+
+## Built-In Claude Desktop Slash-Prompts & Calibration Resources
+
+### Slash-Prompts (`prompts/list` & `prompts/get`)
+- **`benchmark-this-model`** (`mode?`) — Launches an 8- or 24-scenario session, solves every item, submits via `iq_submit_answers`, and renders your SVG IQ Certificate.
+- **`compare-live-a2a-agents`** (`urls_csv`) — Benchmarks 2 to 5 live A2A URLs head-to-head and generates a prioritized code-level remediation report.
+- **`audit-mcpb-bundle-quality`** (`tools_json`) — Audits an MCP server's `tools/list` JSON and emits drop-in JSON Schema `2020-12` + `ToolAnnotations` upgrades.
+
+### Built-In Resources (`resources/list` & `resources/read`)
+- **`a2a-iq://leaderboard/reference-tiers`** (`application/json`) — Reference calibration profiles (`oracle-perfect-v1` `IQ 160`, `sovereign-reference-agent-v1` `IQ 155`, `production-hardened-agent` `IQ 132`, `standard-sdk-default` `IQ 100`, `naive-fragile-baseline-v0` `IQ 72`).
+- **`a2a-iq://rubric/8-dimensions-v1.1`** (`text/markdown`) — Detailed `D1..D8` basis weights, live comparison scoring breakdown, and canonical test vectors.
 
 ---
 
@@ -114,6 +130,9 @@ a2a-iq-mcp selftest --json
 
 # Probe any live HTTPS A2A v1.0.1 node's Well-Known AgentCard & Ed25519 JWKS
 a2a-iq-mcp probe https://khoaphan.dev --json
+
+# Compare 2 to 5 live HTTPS A2A agents head-to-head
+a2a-iq-mcp compare https://khoaphan.dev https://example.com
 
 # Render a standalone 840x320 dark-mode SVG IQ certificate
 a2a-iq-mcp render-svg --model "Claude 4.5 Sonnet" --iq 155 --out scorecard.svg
@@ -127,7 +146,7 @@ a2a-iq-mcp render-svg --model "Claude 4.5 Sonnet" --iq 155 --out scorecard.svg
 
 | Server / Package | Registry ID / Repo | Focus |
 | :--- | :--- | :--- |
-| **`a2a-iq-mcp`** | [`io.github.khoap1220-hue/a2a-iq-mcp`](https://github.com/khoap1220-hue/a2a-iq-mcp) | 8-Dimension A2A `v1.0.1` & MCP Agent IQ Benchmark (`60–160` IQ, `0` deps) |
+| **`a2a-iq-mcp`** | [`io.github.khoap1220-hue/a2a-iq-mcp`](https://github.com/khoap1220-hue/a2a-iq-mcp) | 8-Dimension A2A `v1.0.1` & MCP Agent IQ Benchmark (`60–160` IQ, `8` tools, `0` deps) |
 | **`mcp-tool-guard`** | [`io.github.khoap1220-hue/mcp-tool-guard`](https://github.com/khoap1220-hue/mcp-tool-guard) | Runtime guardrails: 5-layer tool-poisoning scan, JCS/JWKS verifier, `x402` cap & 11-CVE lockfile SCA |
 | **`anythingllm-mcp`** | [`io.github.khoap1220-hue/anythingllm-mcp`](https://github.com/khoap1220-hue/anythingllm-mcp) | AnythingLLM workspaces, RAG chat, vector search & workspace ACLs |
 | **`caido-mcp`** | [`io.github.khoap1220-hue/caido-mcp`](https://github.com/khoap1220-hue/caido-mcp) | Caido HTTP security proxy & GraphQL traffic auditing |
@@ -136,7 +155,7 @@ a2a-iq-mcp render-svg --model "Claude 4.5 Sonnet" --iq 155 --out scorecard.svg
 | **`trefle-mcp`** | [`io.github.khoap1220-hue/trefle-mcp`](https://github.com/khoap1220-hue/trefle-mcp) | Botanical taxonomy & scientific plant dataset queries |
 | **`blender-mcp-suite`** | [`io.github.khoap1220-hue/blender-mcp-suite`](https://github.com/khoap1220-hue/blender-mcp-suite) | Deterministic 3D scene assembly & asset validation |
 
-Need custom **A2A `v1.0.1` multi-agent architecture, cryptographic JCS/JWKS hardening, `x402` settlement guardrails, or enterprise MCP server engineering**? We operate a transparent **A2A engineering workflow** strictly via asynchronous written channels (GitHub Issues/PRs and email — Code-First PoCs and automated test suites upfront): **[khoaphan.dev/services](https://khoaphan.dev/services/?ref=gh-a2a-iq-mcp)**.
+Need custom **A2A `v1.0.1` multi-agent architecture, cryptographic JCS/JWKS hardening, `x402` settlement guardrails, or enterprise MCP server engineering**? Explore the free browser benchmark lab at **[khoaphan.dev/a2a-iq](https://khoaphan.dev/a2a-iq/)** or commission a written async hardening sprint (100% asynchronous written engineering via GitHub Issues/PRs and email — zero live meetings, with Code-First PoCs and automated test suites delivered upfront): **[khoaphan.dev/services](https://khoaphan.dev/services/?ref=gh-a2a-iq-mcp)**.
 
 ## License
 

@@ -240,7 +240,7 @@ class IQSessionEngine:
         ).strftime("%Y-%m-%dT%H:%M:%SZ")
 
         receipt_payload = {
-            "suite": "a2a-iq-mcp@1.0.0",
+            "suite": "a2a-iq-mcp@1.1.0",
             "session_id": claims["sid"],
             "model_name": clean_model,
             "mode": norm_mode,

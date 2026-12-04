@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "a2a-iq-mcp"
-version = "1.0.0"
-description = "Zero-dependency 8-Dimension A2A v1.0.1 & MCP Agent IQ Benchmark Server — test any LLM/Agent's protocol discovery, RFC 8785 JCS/JWKS crypto, adversarial immunity, FSM recovery, OAuth attenuation, x402 math, JSON Schema precision, and Byzantine consensus IQ (60-160)."
+version = "1.1.0"
+description = "Zero-dependency 8-Dimension A2A v1.0.1 & MCP Agent IQ Benchmark Server — 8 read-only tools including multi-agent head-to-head leaderboards, deterministic remediation generator, RFC 8785 JCS/JWKS crypto, x402 math & anti-poisoning IQ (60-160)."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -22,6 +22,7 @@ keywords = [
     "llm-benchmark",
     "mcp",
     "mcp-server",
+    "mcpb",
     "model-context-protocol",
     "python",
     "security",
@@ -53,11 +54,11 @@ a2a-iq-mcp = "a2a_iq_mcp.cli:main"
 a2a-iq-mcp-server = "a2a_iq_mcp.mcp_server:main"
 
 [project.urls]
-Homepage = "https://khoaphan.dev/services/?ref=gh-a2a-iq-mcp"
+Homepage = "https://khoaphan.dev/a2a-iq/?ref=gh-a2a-iq-mcp"
 Repository = "https://github.com/khoap1220-hue/a2a-iq-mcp"
 Issues = "https://github.com/khoap1220-hue/a2a-iq-mcp/issues"
 Discussions = "https://github.com/khoap1220-hue/a2a-iq-mcp/discussions"
-Documentation = "https://khoaphan.dev/mcp/?ref=gh-a2a-iq-mcp"
+Documentation = "https://khoaphan.dev/a2a-iq/"
 
 [tool.setuptools.packages.find]
 where = ["src"]

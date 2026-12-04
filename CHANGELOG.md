@@ -2,6 +2,16 @@
 
 All notable changes to `a2a-iq-mcp` are documented in this file.
 
+## [1.1.0] - 2026-12-04
+
+### Added
+- **Multi-Agent Head-to-Head Leaderboard (`iq_compare_a2a_agents`):** Concurrently probes `2` to `5` public HTTPS A2A agents across `/.well-known/agent-card.json`, `/.well-known/agent.json`, and `/.well-known/jwks.json` under the SSRF DNS-pinning guard, scoring Discovery, Protocol Version (`v1.0.1` vs `v0.3`), RFC 8785 JCS / Ed25519 JWKS provenance, `S4-REJECT-005` ProtoJSON smuggling hygiene, Skill Schema Richness, and Transport Security with a ready-to-paste Markdown leaderboard and `860x340` dark-mode comparative SVG overlay.
+- **Deterministic Code-Level Remediation Generator (`iq_generate_remediation_plan`):** Converts weak `D1..D8` dimension scores or live probe/audit findings into prioritized, runnable Python guardrails (RFC 8785 UTF-16 JCS canonicalizer, `S4-REJECT-005` ProtoJSON top-level allowlist, SHA-256 `ToolAnnotations` pinning, `x402` integer minor-unit math guard, and monotonic OAuth scope attenuation) linked to `https://khoaphan.dev/a2a-iq/` and written async hardening sprints at `https://khoaphan.dev/services/`.
+- **Claude Desktop Slash-Prompts (`prompts/list` & `prompts/get`) & Calibration Resources (`resources/list` & `resources/read`):**
+  - Prompts: `benchmark-this-model`, `compare-live-a2a-agents`, and `audit-mcpb-bundle-quality`.
+  - Resources: `a2a-iq://leaderboard/reference-tiers` (`oracle-perfect-v1` IQ 160 down to `naive-fragile-baseline-v0` IQ 72) and `a2a-iq://rubric/8-dimensions-v1.1`.
+- **Desktop `.mcpb` & Registry Polish:** Added deterministic `256x256` violet/cyan radar-polygon RGBA `icon.png`, root MCPB v0.3 `manifest.json` (`args: ["-B", "${__dirname}/a2a_iq_launcher.py"]`), and `server.json` `icons` metadata for Official Anthropic MCP Registry `1.1.0`.
+
 ## [1.0.0] - 2026-12-04
 
 ### Added

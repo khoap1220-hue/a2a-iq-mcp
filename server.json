@@ -2,9 +2,18 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.khoap1220-hue/a2a-iq-mcp",
   "title": "A2A v1.0 & MCP Agent IQ Benchmark",
-  "description": "Zero-dep 8-Dimension A2A v1.0 & MCP Agent IQ Benchmark (60-160 IQ, JCS, x402 & anti-poisoning).",
-  "version": "1.0.0",
-  "websiteUrl": "https://khoaphan.dev/services/?ref=mcp-registry-a2a-iq-mcp",
+  "description": "Zero-dep 8-Dimension A2A v1.0 & MCP Agent IQ Benchmark (8 tools, leaderboard, JCS & x402).",
+  "version": "1.1.0",
+  "websiteUrl": "https://khoaphan.dev/a2a-iq/?ref=mcp-registry-a2a-iq-mcp",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/khoap1220-hue/a2a-iq-mcp/main/icon.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "256x256"
+      ]
+    }
+  ],
   "repository": {
     "url": "https://github.com/khoap1220-hue/a2a-iq-mcp",
     "source": "github"
@@ -12,8 +21,8 @@
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/khoap1220-hue/a2a-iq-mcp/releases/download/v1.0.0/a2a-iq-mcp.mcpb",
-      "fileSha256": "9179ad8a442733d63cd958fd33dfa7a4f0c2edd569d89796a842b4fb6dcdc375",
+      "identifier": "https://github.com/khoap1220-hue/a2a-iq-mcp/releases/download/v1.1.0/a2a-iq-mcp.mcpb",
+      "fileSha256": "33a3427d24200af3ab9d649ea840f9ed4140dee9102948b8ae5504a70722509e",
       "transport": {
         "type": "stdio"
       }

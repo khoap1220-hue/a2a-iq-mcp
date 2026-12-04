@@ -24,11 +24,12 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
-      - name: Run Ruff, SVG XML validation, Selftest, and Pytest
+      - name: Run Ruff, SVG/PNG/Manifest validation, Selftest, and Pytest
         env:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           ruff check src tests a2a_iq_launcher.py
           python -B -c "import xml.etree.ElementTree as ET, pathlib; [ET.fromstring(p.read_text('utf-8')) for p in pathlib.Path('assets').glob('*.svg')]"
+          python -B -c "import pathlib; raw=pathlib.Path('icon.png').read_bytes(); assert raw[:8]==b'\x89PNG\r\n\x1a\n' and len(raw)>2048"
           a2a-iq-mcp selftest --json
           pytest -v
