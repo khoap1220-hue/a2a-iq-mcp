@@ -31,16 +31,16 @@ Run a full A2A IQ test on yourself using a2a-iq-mcp and show my scorecard!
 ## Quick Install (`0` API Keys, `0` External Dependencies)
 
 ### Option 1 — 1-Click Offline `.mcpb` Bundle (Claude Desktop)
-Download **[`a2a-iq-mcp.mcpb`](https://github.com/khoap1220-hue/a2a-iq-mcp/releases/download/v1.1.0/a2a-iq-mcp.mcpb)** from the [`v1.1.0` Release](https://github.com/khoap1220-hue/a2a-iq-mcp/releases/tag/v1.1.0) and drag it into **Claude Desktop -> Settings -> Extensions**. Includes crisp `256x256` icon, 8 read-only tools, 3 slash-prompts, and 2 calibration resources; boots offline in `<50ms` with `0` environment variables.
+Download **[`a2a-iq-mcp.mcpb`](https://github.com/khoap1220-hue/a2a-iq-mcp/releases/latest/download/a2a-iq-mcp.mcpb)** from the [`v1.1.0` Release](https://github.com/khoap1220-hue/a2a-iq-mcp/releases/tag/v1.1.0) and drag it into **Claude Desktop -> Settings -> Extensions**. Includes crisp `256x256` icon, 8 read-only tools, 3 slash-prompts, and 2 calibration resources; boots offline in `<50ms` with `0` environment variables.
 
 ### Option 2 — `0.3s` Instant Run via `uvx` (`.whl`)
 ```bash
-uvx --from https://github.com/khoap1220-hue/a2a-iq-mcp/releases/download/v1.1.0/a2a_iq_mcp-1.1.0-py3-none-any.whl a2a-iq-mcp selftest
+uvx --from https://github.com/khoap1220-hue/a2a-iq-mcp/releases/latest/download/a2a_iq_mcp-1.1.0-py3-none-any.whl a2a-iq-mcp selftest
 ```
 
 ### Option 3 — Claude Code CLI (`claude mcp add`)
 ```bash
-claude mcp add a2a-iq-mcp -- uvx --from https://github.com/khoap1220-hue/a2a-iq-mcp/releases/download/v1.1.0/a2a_iq_mcp-1.1.0-py3-none-any.whl a2a-iq-mcp-server
+claude mcp add a2a-iq-mcp -- uvx --from https://github.com/khoap1220-hue/a2a-iq-mcp/releases/latest/download/a2a_iq_mcp-1.1.0-py3-none-any.whl a2a-iq-mcp-server
 ```
 
 ### Option 4 — Cursor / Windsurf / Claude Desktop JSON Config
@@ -51,7 +51,7 @@ claude mcp add a2a-iq-mcp -- uvx --from https://github.com/khoap1220-hue/a2a-iq-
       "command": "uvx",
       "args": [
         "--from",
-        "https://github.com/khoap1220-hue/a2a-iq-mcp/releases/download/v1.1.0/a2a_iq_mcp-1.1.0-py3-none-any.whl",
+        "https://github.com/khoap1220-hue/a2a-iq-mcp/releases/latest/download/a2a_iq_mcp-1.1.0-py3-none-any.whl",
         "a2a-iq-mcp-server"
       ]
     }
