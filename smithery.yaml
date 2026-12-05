@@ -1,0 +1,21 @@
+# Smithery configuration file: https://smithery.ai/docs/config#smitheryyaml
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties: {}
+    required: []
+  commandFunction: |-
+    (config) => ({
+      command: 'uvx',
+      args: [
+        '--from',
+        'https://github.com/khoap1220-hue/a2a-iq-mcp/archive/refs/tags/v2.1.0.tar.gz',
+        'a2a-iq-mcp-server'
+      ],
+      env: {
+        PYTHONDONTWRITEBYTECODE: '1',
+        PYTHONUNBUFFERED: '1'
+      }
+    })
+  exampleConfig: {}
