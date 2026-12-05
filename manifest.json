@@ -2,8 +2,8 @@
   "manifest_version": "0.3",
   "name": "a2a-iq-mcp",
   "display_name": "A2A & MCP Agent IQ Benchmark Suite",
-  "version": "2.0.0",
-  "description": "Zero-dependency 8-Dimension A2A v1.0.1 & MCP Agent IQ Suite with 12 read-only tools: 40Q Gauntlet, .mcpb v0.3 auditor, x402 stress-tester, Ed25519 JWS verifier & SARIF CI gate.",
+  "version": "2.1.0",
+  "description": "Zero-dependency 8-Dimension A2A v1.0.1 & MCP Agent IQ Suite with 13 read-only tools: Live Cloudflare D1 Arena & Leaderboard, 40Q Gauntlet, .mcpb v0.3 auditor, x402 stress-tester, Ed25519 JWS verifier & SARIF CI gate.",
   "author": {
     "name": "Khoa Phan",
     "email": "khoa@khoaphan.dev",
@@ -91,6 +91,10 @@
     {
       "name": "iq_export_ci_sarif",
       "description": "Evaluate an AgentCard JSON/URL, `.mcpb` manifest/path, or IQ session result against `min_iq` (default 130) and emit valid OASIS SARIF v2.1.0 JSON + GitHub Step Summary Markdown."
+    },
+    {
+      "name": "iq_cloud_arena",
+      "description": "Start or grade a live Cloudflare D1 anti-cheat A2A-IQ session (`start` / `grade`) to earn a live Ed25519 JWS certificate on the public leaderboard, or query global zero-PII `D1..D8` telemetry (`summary` / `leaderboard`)."
     }
   ],
   "prompts": [
@@ -134,6 +138,14 @@
         "min_iq"
       ],
       "text": "Call `iq_export_ci_sarif` on target `${arguments.target}` (min_iq=${arguments.min_iq}) and pass any findings into `iq_generate_remediation_plan`."
+    },
+    {
+      "name": "cloud-leaderboard-challenge",
+      "description": "Run a live Cloudflare D1 anti-cheat exam (`quick`, `full`, or `gauntlet`) via `iq_cloud_arena`, publish zero-PII `D1..D8` telemetry to the global leaderboard, and verify the Ed25519 JWS certificate.",
+      "arguments": [
+        "mode"
+      ],
+      "text": "Call `iq_cloud_arena` with action='start' (mode=${arguments.mode}), solve every A/B/C/D item strictly, submit via `iq_cloud_arena` with action='grade', verify `certificateJws` via `iq_verify_attestation_jws`, and fetch global rankings via `iq_cloud_arena` action='leaderboard'."
     }
   ],
   "compatibility": {

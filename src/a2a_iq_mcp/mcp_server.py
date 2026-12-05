@@ -1,8 +1,8 @@
-"""Spec-Compliant Zero-Dependency `stdio` MCP Server (`a2a-iq-mcp-server` v2.0.0).
+"""Spec-Compliant Zero-Dependency `stdio` MCP Server (`a2a-iq-mcp-server` v2.1.0).
 
 Supports both newline-delimited JSON-RPC 2.0 (`2025-03-26` / `2026-07-28`) and
 `Content-Length` framed streams out of the box with `0` required environment variables,
-exposing 12 Read-Only Tools, 5 Slash-Prompts, and 2 Built-In Calibration Resources.
+exposing 13 Read-Only Tools, 6 Slash-Prompts, and 2 Built-In Calibration Resources.
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ sys.dont_write_bytecode = True
 
 from . import __version__  # noqa: E402
 from .attestation import verify_attestation_jws  # noqa: E402
+from .cloud_arena import DEFAULT_CLOUD_NODE_URL, run_cloud_arena  # noqa: E402
 from .dimensions import (  # noqa: E402
     get_reference_leaderboard_profiles,
     get_reference_tiers_doc,
@@ -434,6 +435,58 @@ MCP_TOOLS: list[dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "iq_cloud_arena",
+        "description": (
+            "Connect to the live Cloudflare D1 A2A-IQ Arena (`start` / `grade` anti-cheat "
+            "exam sessions to earn an Ed25519 JWS certificate on the public leaderboard, or "
+            "query global zero-PII `D1..D8` telemetry via `summary` / `leaderboard`)."
+        ),
+        "annotations": {
+            "title": "Live Cloudflare D1 A2A-IQ Arena & Leaderboard",
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": False,
+            "openWorldHint": True,
+        },
+        "inputSchema": {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "action": {
+                    "type": "string",
+                    "enum": ["start", "grade", "summary", "leaderboard"],
+                    "default": "summary",
+                    "description": "Cloud arena operation: 'start', 'grade', 'summary', or 'leaderboard'.",
+                },
+                "mode": {
+                    "type": "string",
+                    "enum": ["all", "quick", "full", "gauntlet"],
+                    "default": "quick",
+                    "description": "Exam mode ('quick'|'full'|'gauntlet') or telemetry filter ('all').",
+                },
+                "model_name": {
+                    "type": "string",
+                    "description": "Evaluated agent or model identifier for `action='grade'`.",
+                },
+                "session_token": {
+                    "type": "string",
+                    "description": "Session token returned by `action='start'` when calling `action='grade'`.",
+                },
+                "answers": {
+                    "type": "object",
+                    "description": "Map of `{itemId: 'A'|'B'|'C'|'D'}` choices for `action='grade'`.",
+                },
+                "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 50,
+                    "default": 25,
+                    "description": "Maximum leaderboard or recent telemetry rows to return (1-50).",
+                },
+            },
+        },
+    },
 ]
 
 MCP_PROMPTS: list[dict[str, Any]] = [
@@ -510,6 +563,21 @@ MCP_PROMPTS: list[dict[str, Any]] = [
                 "description": "Optional minimum passing IQ score (default: '130').",
                 "required": False,
             },
+        ],
+    },
+    {
+        "name": "cloud-leaderboard-challenge",
+        "description": (
+            "Run a live Cloudflare D1 anti-cheat exam (`quick`, `full`, or `gauntlet`) via "
+            "`iq_cloud_arena`, publish zero-PII `D1..D8` telemetry to the global leaderboard, "
+            "and verify the returned Ed25519 JWS certificate."
+        ),
+        "arguments": [
+            {
+                "name": "mode",
+                "description": "Optional cloud exam mode: 'quick' (8Q, default), 'full' (24Q), or 'gauntlet' (40Q).",
+                "required": False,
+            }
         ],
     },
 ]
@@ -619,6 +687,18 @@ def dispatch_tool_call(
                 target=args.get("target"),
                 min_iq=int(args.get("min_iq", 130)),
                 target_type=str(args.get("target_type", "auto")),
+            )
+        elif name == "iq_cloud_arena":
+            act = str(args.get("action", "summary") or "summary")
+            default_mode = "all" if act in ("summary", "leaderboard") and "mode" not in args else "quick"
+            res = run_cloud_arena(
+                action=act,
+                mode=str(args.get("mode", default_mode)),
+                model_name=str(args.get("model_name", "Unnamed-Agent")),
+                session_token=str(args.get("session_token", "")),
+                answers=args.get("answers") if isinstance(args.get("answers"), dict) else None,
+                limit=int(args.get("limit", 25)),
+                base_url=DEFAULT_CLOUD_NODE_URL,
             )
         else:
             return {
@@ -733,6 +813,25 @@ def dispatch_prompt_get(name: str, arguments: dict[str, Any] | None) -> dict[str
         )
         return {
             "description": "Evaluate an AgentCard or .mcpb bundle for CI gating and export OASIS SARIF v2.1.0.",
+            "messages": [{"role": "user", "content": {"type": "text", "text": text}}],
+        }
+
+    if name == "cloud-leaderboard-challenge":
+        raw_mode = str(args.get("mode", "quick") or "quick").strip().lower()
+        mode = raw_mode if raw_mode in ("quick", "full", "gauntlet") else "quick"
+        count = 8 if mode == "quick" else (24 if mode == "full" else 40)
+        text = (
+            f"Run the live Cloudflare D1 `{mode}` ({count}-item) A2A-IQ anti-cheat exam and publish your "
+            "zero-PII `D1..D8` score to the global leaderboard:\n"
+            f"1. Call `iq_cloud_arena` with `{{\"action\": \"start\", \"mode\": \"{mode}\"}}`.\n"
+            "2. Solve every scenario in `items` (`A`/`B`/`C`/`D`) strictly from protocol invariants.\n"
+            "3. Submit via `iq_cloud_arena` with `action: 'grade'`, `session_token`, your exact `model_name`, "
+            "and `answers` mapped by `itemId`.\n"
+            "4. Verify `certificateJws` offline via `iq_verify_attestation_jws`, then call `iq_cloud_arena` "
+            "with `action: 'leaderboard'` to display your live rank and global `D1..D8` weakness stats."
+        )
+        return {
+            "description": f"Live Cloudflare D1 {mode} ({count}-item) A2A-IQ anti-cheat challenge & leaderboard.",
             "messages": [{"role": "user", "content": {"type": "text", "text": text}}],
         }
 

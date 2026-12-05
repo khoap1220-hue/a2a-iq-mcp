@@ -265,7 +265,7 @@ def test_probe_live_a2a_agent_returns_blocked_on_ssrf() -> None:
 
 def test_own_mcp_tools_score_100_on_quality_auditor() -> None:
     audit = audit_mcp_toolset_quality(MCP_TOOLS)
-    assert audit["tool_count"] == 12
+    assert audit["tool_count"] == 13
     assert audit["quality_score"] == 100
     assert audit["grade"] == "A+"
     assert audit["poison_or_deception_hits"] == 0

@@ -30,10 +30,26 @@ TRUSTED_IQ_JWKS: dict[str, Any] = {
         {
             "kty": "OKP",
             "crv": "Ed25519",
+            "kid": "a2a-live-node-ed25519-2026-12-v2",
+            "use": "sig",
+            "alg": "EdDSA",
+            "x": "-6gGPu2bBq_D5zwV45PMn8fYY-C7BCnLPHyypRnBF-U",
+        },
+        {
+            "kty": "OKP",
+            "crv": "Ed25519",
             "kid": "khoaphan-dev-ed25519-2026-12-v3",
             "use": "sig",
             "alg": "EdDSA",
             "x": "ObJQtN4bAh-lUQA-ZRamrZARZtKvPGmRcnwiCUpuKvo",
+        },
+        {
+            "kty": "OKP",
+            "crv": "Ed25519",
+            "kid": "khoaphan-dev-ed25519-2026-12-v4",
+            "use": "sig",
+            "alg": "EdDSA",
+            "x": "vWuh6E-HZLPctvyPNE2RzciZOPJpX-5ZtOudbx9lH5k",
         },
     ]
 }

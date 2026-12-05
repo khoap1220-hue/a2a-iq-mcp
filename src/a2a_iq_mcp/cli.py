@@ -1,4 +1,4 @@
-"""Command-line interface for `a2a-iq-mcp` (`v2.0.0`)."""
+"""Command-line interface for `a2a-iq-mcp` (`v2.1.0`)."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ os.environ.setdefault("PYTHONDONTWRITEBYTECODE", "1")
 sys.dont_write_bytecode = True
 
 from . import __version__  # noqa: E402
+from .cloud_arena import run_cloud_arena  # noqa: E402
 from .mcp_server import serve_stdio  # noqa: E402
 from .prober import compare_a2a_agents, probe_live_a2a_agent  # noqa: E402
 from .sarif_gate import _detect_and_evaluate, finalize_ci_gate_evaluations  # noqa: E402
@@ -80,6 +81,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_icon = sub.add_parser("render-icon", help="Render deterministic 256x256 RGBA PNG bundle icon.")
     p_icon.add_argument("--size", type=int, default=256)
     p_icon.add_argument("--out", required=True, help="Output PNG file path.")
+
+    p_lb = sub.add_parser("leaderboard", help="Query live Cloudflare D1 zero-PII A2A-IQ leaderboard & D1..D8 stats.")
+    p_lb.add_argument("--mode", choices=["all", "quick", "full", "gauntlet"], default="all")
+    p_lb.add_argument("--summary", action="store_true", help="Fetch D1..D8 telemetry summary instead of leaderboard.")
+    p_lb.add_argument("--json", action="store_true", help="Emit JSON output.")
 
     return parser
 
@@ -188,6 +194,20 @@ def main(argv: list[str] | None = None) -> int:
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_bytes(png_bytes)
         sys.stdout.write(f"Wrote {out_path} ({len(png_bytes)} bytes)\n")
+        return 0
+
+    if cmd == "leaderboard":
+        act = "summary" if args.summary else "leaderboard"
+        doc = run_cloud_arena(action=act, mode=args.mode)
+        if args.json:
+            sys.stdout.write(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
+        else:
+            sys.stdout.write(
+                f"a2a-iq-mcp v{__version__} Live Arena ({act}, backend={doc.get('storage_backend')}, "
+                f"graded={doc.get('sessions_graded', 0)})\n"
+            )
+            for idx, row in enumerate(doc.get("leaderboard", [])[:10], start=1):
+                sys.stdout.write(f"  #{idx} {row.get('model')}: IQ {row.get('iq')} ({row.get('tier')})\n")
         return 0
 
     return 1

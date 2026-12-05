@@ -385,7 +385,7 @@ def test_svg_scorecard_two_polygon_baseline_overlay() -> None:
     assert "baseline-polygon" in svg
     assert "evaluated-polygon" in svg
     assert "<Default>" not in svg
-    assert "v2.0.0" in svg
+    assert "v2.1.0" in svg
 
 
 def test_new_prompts_gauntlet_and_ci_gate_sarif() -> None:
@@ -467,7 +467,7 @@ def test_iq_export_ci_sarif_and_cli_ci_gate_exit_codes(tmp_path: Path) -> None:
     assert proc_pass.returncode == 0, proc_pass.stderr + proc_pass.stdout
     sarif_doc = json.loads(sarif_out.read_text(encoding="utf-8"))
     assert sarif_doc["version"] == "2.1.0"
-    assert sarif_doc["runs"][0]["tool"]["driver"]["version"] == "2.0.0"
+    assert sarif_doc["runs"][0]["tool"]["driver"]["version"] == "2.1.0"
     assert "PASS" in sum_out.read_text(encoding="utf-8")
 
     # Failing card with S4-REJECT-005 + alg:none -> MUST exit 2!
@@ -523,7 +523,7 @@ def test_iq_export_ci_sarif_accepts_session_result_via_mcp_tool() -> None:
 
 
 def test_action_yml_and_zero_runtime_dependencies_and_ast_validity() -> None:
-    assert __version__ == "2.0.0"
+    assert __version__ == "2.1.0"
     action_txt = (REPO_ROOT / "action.yml").read_text(encoding="utf-8")
     assert 'using: "composite"' in action_txt
     assert "a2a_iq_mcp.cli ci-gate" in action_txt
