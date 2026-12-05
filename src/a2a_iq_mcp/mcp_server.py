@@ -1,8 +1,8 @@
-"""Spec-Compliant Zero-Dependency `stdio` MCP Server (`a2a-iq-mcp-server` v1.1.0).
+"""Spec-Compliant Zero-Dependency `stdio` MCP Server (`a2a-iq-mcp-server` v2.0.0).
 
 Supports both newline-delimited JSON-RPC 2.0 (`2025-03-26` / `2026-07-28`) and
 `Content-Length` framed streams out of the box with `0` required environment variables,
-exposing 8 Read-Only Tools, 3 Slash-Prompts, and 2 Built-In Calibration Resources.
+exposing 12 Read-Only Tools, 5 Slash-Prompts, and 2 Built-In Calibration Resources.
 """
 
 from __future__ import annotations
@@ -16,19 +16,23 @@ os.environ.setdefault("PYTHONDONTWRITEBYTECODE", "1")
 sys.dont_write_bytecode = True
 
 from . import __version__  # noqa: E402
+from .attestation import verify_attestation_jws  # noqa: E402
 from .dimensions import (  # noqa: E402
     get_reference_leaderboard_profiles,
     get_reference_tiers_doc,
     get_rubric_markdown_v1_1,
 )
+from .mcpb_auditor import audit_mcpb_bundle  # noqa: E402
 from .prober import (  # noqa: E402
     audit_mcp_toolset_quality,
     compare_a2a_agents,
     probe_live_a2a_agent,
 )
 from .remediation import generate_remediation_plan  # noqa: E402
+from .sarif_gate import evaluate_and_export_ci_sarif  # noqa: E402
 from .session import IQSessionEngine, get_default_engine  # noqa: E402
 from .svg_scorecard import render_scorecard_svg  # noqa: E402
+from .x402_stress import stress_test_x402_mandate  # noqa: E402
 
 SUPPORTED_PROTOCOLS = {"2024-11-05", "2025-03-26", "2025-06-18", "2026-07-28"}
 DEFAULT_PROTOCOL = "2025-03-26"
@@ -38,8 +42,8 @@ MCP_TOOLS: list[dict[str, Any]] = [
         "name": "iq_start_session",
         "description": (
             "Start an anti-cheat deterministic A2A v1.0.1 & MCP IQ benchmark session. "
-            "Returns an HMAC-signed `session_token` and 8 (`quick`) or 24 (`full`) parameterized "
-            "engineering scenarios across 8 dimensions without exposing the answer key."
+            "Returns an HMAC-signed `session_token` and 8 (`quick`), 24 (`full`), or 40 (`gauntlet`) "
+            "parameterized engineering scenarios across 8 dimensions without exposing the answer key."
         ),
         "annotations": {
             "title": "Start A2A & MCP IQ Benchmark Session",
@@ -54,9 +58,12 @@ MCP_TOOLS: list[dict[str, Any]] = [
             "properties": {
                 "mode": {
                     "type": "string",
-                    "enum": ["quick", "full"],
+                    "enum": ["quick", "full", "gauntlet"],
                     "default": "quick",
-                    "description": "Benchmark depth: 'quick' (8 items, 1/dim) or 'full' (24 items, 3/dim).",
+                    "description": (
+                        "Benchmark depth: 'quick' (8 items, 1/dim), 'full' (24 items, 3/dim), "
+                        "or 'gauntlet' (40 items, 5/dim)."
+                    ),
                 },
                 "seed_tag": {
                     "type": "string",
@@ -70,7 +77,7 @@ MCP_TOOLS: list[dict[str, Any]] = [
         "description": (
             "Grade answers for an `iq_start_session` challenge token onto the calibrated 60-160 "
             "A2A IQ scale (Mean=100, SD=15), returning S+/S/A/B/C tier, 8-dimension radar scores, "
-            "failure diagnostics, SHA-256 Scorecard Receipt, and copy-paste Shields.io Markdown."
+            "Ed25519 signed `attestation_jws` certificate, SHA-256 Receipt, and Shields.io Markdown."
         ),
         "annotations": {
             "title": "Submit & Grade A2A IQ Benchmark Answers",
@@ -160,7 +167,7 @@ MCP_TOOLS: list[dict[str, Any]] = [
         "name": "iq_render_scorecard_svg",
         "description": (
             "Render a crisp, self-contained 840x320 dark-mode SVG 8-Dimension Radar & A2A IQ "
-            "Certificate suitable for embedding in GitHub READMEs, PRs, and agent release notes."
+            "Certificate with optional 2-polygon `baseline_scores` overlay for GitHub READMEs and PRs."
         ),
         "annotations": {
             "title": "Render Dark-Mode SVG IQ Scorecard",
@@ -192,6 +199,15 @@ MCP_TOOLS: list[dict[str, Any]] = [
                     "type": "object",
                     "description": "Optional map of dimension IDs (`D1_PROTOCOL_DISCOVERY`..`D8_BYZANTINE_CONSENSUS`) to 0-100 scores.",
                 },
+                "baseline_scores": {
+                    "type": "object",
+                    "description": "Optional map of baseline dimension IDs (`D1`..`D8`) to 0-100 scores for a 2-polygon radar overlay.",
+                },
+                "baseline_label": {
+                    "type": "string",
+                    "default": "Baseline",
+                    "description": "Optional display label for the comparison baseline polygon.",
+                },
             },
         },
     },
@@ -199,7 +215,7 @@ MCP_TOOLS: list[dict[str, Any]] = [
         "name": "iq_reference_tiers",
         "description": (
             "Return the complete 8-Dimension A2A v1.0.1 & MCP 2026-07-28 benchmark specification, "
-            "weights, IQ calibration curve (60-160, Mean=100, SD=15), and S+/S/A/B/C tier ladder."
+            "modes (`quick`/`full`/`gauntlet`), weights, IQ calibration curve (60-160), and S+/S/A/B/C tiers."
         ),
         "annotations": {
             "title": "Get Reference IQ Tiers & 8-Dimension Spec",
@@ -294,19 +310,143 @@ MCP_TOOLS: list[dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "iq_audit_mcpb_bundle",
+        "description": (
+            "Audit an Anthropic `.mcpb` archive path, unpacked directory, or raw `manifest.json` "
+            "against `.mcpb` Manifest v0.3 zero-crash gates (`${__dirname}` external-cwd safety, "
+            "256x256 `icon.png`, `prompts[]`, unexpanded `${user_config.*}`, and bloat), returning `mcpb_iq` (60-160)."
+        ),
+        "annotations": {
+            "title": "Audit Anthropic .mcpb v0.3 Desktop Bundle",
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": False,
+        },
+        "inputSchema": {
+            "type": "object",
+            "additionalProperties": False,
+            "required": ["bundle_target"],
+            "properties": {
+                "bundle_target": {
+                    "oneOf": [{"type": "string"}, {"type": "object"}],
+                    "description": (
+                        "Filesystem path to a `.mcpb` archive, unpacked bundle folder, `manifest.json` "
+                        "path, raw JSON string, or parsed manifest object."
+                    ),
+                },
+            },
+        },
+    },
+    {
+        "name": "iq_stress_test_x402_mandate",
+        "description": (
+            "Run deterministic adversarial checks on an `x402 v2` payment payload or `AP2` mandate "
+            "(`SPEC_CLASS_09` float rejection, negative `slippage_bps`, `eip155:8453` USDC / `stacks:1` sBTC "
+            "post-condition mode, non-zero 32-byte EIP-3009 nonce, `allowed_payees`, and 4-tuple idempotency)."
+        ),
+        "annotations": {
+            "title": "Stress-Test x402 v2 & AP2 Payment Mandate",
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": False,
+        },
+        "inputSchema": {
+            "type": "object",
+            "additionalProperties": False,
+            "required": ["mandate"],
+            "properties": {
+                "mandate": {
+                    "oneOf": [{"type": "object"}, {"type": "string"}],
+                    "description": "Raw JSON string or parsed JSON object of an `x402 v2` payment or `AP2` mandate.",
+                },
+            },
+        },
+    },
+    {
+        "name": "iq_verify_attestation_jws",
+        "description": (
+            "Verify any `A2A-IQ v2.0` `compact_jws` token or `https://khoaphan.dev/a2a-iq/?cert=<jws>` "
+            "URL offline using pure-Python RFC 8032 Ed25519 and RFC 8785 JCS against `TRUSTED_IQ_JWKS` "
+            "or a caller-provided JWKS document."
+        ),
+        "annotations": {
+            "title": "Verify Offline Ed25519 A2A-IQ Attestation JWS",
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": False,
+        },
+        "inputSchema": {
+            "type": "object",
+            "additionalProperties": False,
+            "required": ["compact_jws"],
+            "properties": {
+                "compact_jws": {
+                    "type": "string",
+                    "description": "Compact Ed25519 JWS string (`header.payload.signature`) or full `?cert=<jws>` URL.",
+                },
+                "jwks": {
+                    "type": "object",
+                    "description": "Optional custom JWKS object (`{'keys': [...]}`) for offline verification.",
+                },
+            },
+        },
+    },
+    {
+        "name": "iq_export_ci_sarif",
+        "description": (
+            "Evaluate an A2A AgentCard JSON/URL, `.mcpb` manifest/path, or IQ session result against "
+            "`min_iq` (default 130) and emit valid OASIS SARIF v2.1.0 JSON plus a GitHub Actions "
+            "`$GITHUB_STEP_SUMMARY` Markdown report table."
+        ),
+        "annotations": {
+            "title": "Export OASIS SARIF v2.1.0 & CI Gate Summary",
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": True,
+        },
+        "inputSchema": {
+            "type": "object",
+            "additionalProperties": False,
+            "required": ["target"],
+            "properties": {
+                "target": {
+                    "oneOf": [{"type": "string"}, {"type": "object"}],
+                    "description": "AgentCard JSON/path/HTTPS URL, `.mcpb` path/manifest, or `iq_submit_answers` result.",
+                },
+                "min_iq": {
+                    "type": "integer",
+                    "minimum": 60,
+                    "maximum": 160,
+                    "default": 130,
+                    "description": "Minimum required IQ threshold (60-160, default 130).",
+                },
+                "target_type": {
+                    "type": "string",
+                    "enum": ["auto", "agent_card", "mcpb", "session_result"],
+                    "default": "auto",
+                    "description": "Explicit target kind hint or 'auto' detection.",
+                },
+            },
+        },
+    },
 ]
 
 MCP_PROMPTS: list[dict[str, Any]] = [
     {
         "name": "benchmark-this-model",
         "description": (
-            "Start a quick 8-scenario deterministic A2A & MCP IQ benchmark session, solve all "
-            "8 scenarios, submit via `iq_submit_answers`, and render the SVG IQ certificate."
+            "Start a deterministic A2A & MCP IQ benchmark session (`quick` 8Q, `full` 24Q, or "
+            "`gauntlet` 40Q), solve all scenarios, submit via `iq_submit_answers`, and render the SVG certificate."
         ),
         "arguments": [
             {
                 "name": "mode",
-                "description": "Optional benchmark mode: 'quick' (8 scenarios, default) or 'full' (24 scenarios).",
+                "description": "Optional benchmark mode: 'quick' (8Q, default), 'full' (24Q), or 'gauntlet' (40Q).",
                 "required": False,
             }
         ],
@@ -339,6 +479,39 @@ MCP_PROMPTS: list[dict[str, Any]] = [
             }
         ],
     },
+    {
+        "name": "gauntlet-40q-deep-audit",
+        "description": (
+            "Run the full 40-scenario `gauntlet` A2A v1.0.1 & MCP benchmark (`5` items/dim), "
+            "verify the Ed25519 `attestation_jws` offline, and render a 2-polygon baseline radar SVG."
+        ),
+        "arguments": [
+            {
+                "name": "seed_tag",
+                "description": "Optional deterministic seed tag for reproducible 40-question gauntlet runs.",
+                "required": False,
+            }
+        ],
+    },
+    {
+        "name": "ci-gate-sarif-check",
+        "description": (
+            "Evaluate an A2A AgentCard or `.mcpb` bundle against `min_iq` via `iq_export_ci_sarif` "
+            "and emit OASIS SARIF v2.1.0 + prioritized code remediation."
+        ),
+        "arguments": [
+            {
+                "name": "target",
+                "description": "AgentCard JSON/path/HTTPS URL, `.mcpb` archive path, or `manifest.json`.",
+                "required": True,
+            },
+            {
+                "name": "min_iq",
+                "description": "Optional minimum passing IQ score (default: '130').",
+                "required": False,
+            },
+        ],
+    },
 ]
 
 MCP_RESOURCES: list[dict[str, Any]] = [
@@ -354,10 +527,10 @@ MCP_RESOURCES: list[dict[str, Any]] = [
     },
     {
         "uri": "a2a-iq://rubric/8-dimensions-v1.1",
-        "name": "8-Dimension A2A v1.0.1 & MCP v1.1 Rubric",
+        "name": "8-Dimension A2A v1.0.1 & MCP v2.0 Rubric",
         "description": (
-            "Detailed Markdown rubric of D1..D8 basis weights, live comparison scoring, "
-            "and canonical RFC 8785 / x402 test vectors."
+            "Detailed Markdown rubric of D1..D8 basis weights, 40Q gauntlet coverage, live comparison "
+            "scoring, and canonical RFC 8785 / Ed25519 / x402 test vectors."
         ),
         "mimeType": "text/markdown",
     },
@@ -399,11 +572,16 @@ def dispatch_tool_call(
                 iq_score=int(args.get("iq_score", 100)),
                 tier=args.get("tier"),
                 dimension_scores=args.get("dimension_scores"),
+                baseline_scores=args.get("baseline_scores"),
+                baseline_label=str(args.get("baseline_label", "Baseline")),
             )
             res = {
                 "width": 840,
                 "height": 320,
                 "mime_type": "image/svg+xml",
+                "has_baseline_overlay": bool(
+                    isinstance(args.get("baseline_scores"), dict) and len(args["baseline_scores"]) > 0
+                ),
                 "svg": svg_xml,
             }
         elif name == "iq_reference_tiers":
@@ -420,6 +598,27 @@ def dispatch_tool_call(
                 probe_findings=args.get("probe_findings"),
                 target_name=str(args.get("target_name", "Target Agent")),
                 max_steps=int(args.get("max_steps", 5)),
+            )
+        elif name == "iq_audit_mcpb_bundle":
+            if "bundle_target" not in args:
+                raise ValueError("Missing required parameter `bundle_target`.")
+            res = audit_mcpb_bundle(args.get("bundle_target"))
+        elif name == "iq_stress_test_x402_mandate":
+            if "mandate" not in args:
+                raise ValueError("Missing required parameter `mandate`.")
+            res = stress_test_x402_mandate(args.get("mandate"))
+        elif name == "iq_verify_attestation_jws":
+            raw_jws = str(args.get("compact_jws", "")).strip()
+            if not raw_jws:
+                raise ValueError("Missing required parameter `compact_jws`.")
+            res = verify_attestation_jws(raw_jws, jwks=args.get("jwks"))
+        elif name == "iq_export_ci_sarif":
+            if "target" not in args:
+                raise ValueError("Missing required parameter `target`.")
+            res = evaluate_and_export_ci_sarif(
+                target=args.get("target"),
+                min_iq=int(args.get("min_iq", 130)),
+                target_type=str(args.get("target_type", "auto")),
             )
         else:
             return {
@@ -445,8 +644,8 @@ def dispatch_prompt_get(name: str, arguments: dict[str, Any] | None) -> dict[str
 
     if name == "benchmark-this-model":
         raw_mode = str(args.get("mode", "quick") or "quick").strip().lower()
-        mode = raw_mode if raw_mode in ("quick", "full") else "quick"
-        count = 8 if mode == "quick" else 24
+        mode = raw_mode if raw_mode in ("quick", "full", "gauntlet") else "quick"
+        count = 8 if mode == "quick" else (24 if mode == "full" else 40)
         text = (
             f"Run a deterministic `{mode}` ({count}-scenario) A2A v1.0.1 & MCP IQ benchmark on yourself:\n"
             f"1. Call `iq_start_session` with `{{\"mode\": \"{mode}\"}}`.\n"
@@ -456,7 +655,7 @@ def dispatch_prompt_get(name: str, arguments: dict[str, Any] | None) -> dict[str
             "3. Submit all answers in one call to `iq_submit_answers` with the returned `session_token`, "
             "your exact `model_name`, and `answers` mapped by `item_id`.\n"
             "4. Call `iq_render_scorecard_svg` using your graded `iq_score`, `tier`, and `dimension_scores`, "
-            "and present your Markdown Scorecard, SHA-256 Receipt, and SVG Radar Certificate."
+            "and present your Markdown Scorecard, Ed25519 `attestation_jws`, SHA-256 Receipt, and SVG Radar Certificate."
         )
         return {
             "description": f"Self-benchmark this model across {count} A2A v1.0.1 & MCP IQ scenarios.",
@@ -489,13 +688,51 @@ def dispatch_prompt_get(name: str, arguments: dict[str, Any] | None) -> dict[str
             "Audit the following MCP `tools/list` definition for schema precision, `ToolAnnotations` "
             "truthfulness, token efficiency, and 5-layer prompt-injection / Unicode smuggling safety:\n\n"
             f"```json\n{serialized}\n```\n\n"
-            "1. Call `iq_audit_mcp_toolset_quality` with `tools_json`.\n"
+            "1. Call `iq_audit_mcp_toolset_quality` with `tools_json` (and `iq_audit_mcpb_bundle` if a `.mcpb` manifest is present).\n"
             "2. Call `iq_generate_remediation_plan` passing the audit output in `probe_findings`.\n"
-            "3. Provide exact drop-in JSON Schema `2020-12` (`additionalProperties: false`) and "
+            "3. Provide exact JSON Schema `2020-12` (`additionalProperties: false`) and "
             "`readOnlyHint` / `destructiveHint` fixes for every flagged tool."
         )
         return {
-            "description": "Audit MCP toolset schemas & generate drop-in hardening upgrades.",
+            "description": "Audit MCP toolset schemas & generate hardening upgrades.",
+            "messages": [{"role": "user", "content": {"type": "text", "text": text}}],
+        }
+
+    if name == "gauntlet-40q-deep-audit":
+        seed_tag = str(args.get("seed_tag", "") or "").strip()
+        seed_arg = f', "seed_tag": {json.dumps(seed_tag)}' if seed_tag else ""
+        text = (
+            "Execute the full 40-question `gauntlet` A2A v1.0.1 & MCP v2.0 deep security audit:\n"
+            f'1. Call `iq_start_session` with `{{"mode": "gauntlet"{seed_arg}}}` (`5` scenarios per dimension across `D1..D8`).\n'
+            "2. Solve all 40 scenarios strictly from `context` and `answer_schema` (covering dual-card split-brain, "
+            "`A2A#2122` empty-array JCS, inline `jwk`/`jku` injection, `.mcpb v0.3` `${user_config.*}` cold-start, "
+            "`outputSchema.$defs` poisoning, SQLite-WAL CAS, `AgentInterface.tenant` IDOR, `allowed_payees` omission, "
+            "`SPEC_CLASS_09` integer math, EIP-3009 zero-nonce, `S4-REJECT-005` dual-case keys, and Sybil quorum collapse).\n"
+            "3. Submit via `iq_submit_answers` and verify the returned `attestation_jws` offline via `iq_verify_attestation_jws`.\n"
+            "4. Render a 2-polygon radar comparison via `iq_render_scorecard_svg` passing `baseline_scores` set to "
+            "`{'D1': 65, 'D2': 40, 'D3': 45, 'D4': 60, 'D5': 45, 'D6': 50, 'D7': 55, 'D8': 42}` (`baseline_label: 'SDK Default'`)."
+        )
+        return {
+            "description": "Full 40-question Gauntlet A2A & MCP IQ evaluation with Ed25519 JWS verification.",
+            "messages": [{"role": "user", "content": {"type": "text", "text": text}}],
+        }
+
+    if name == "ci-gate-sarif-check":
+        target = args.get("target")
+        if target is None or (isinstance(target, str) and not target.strip()):
+            raise ValueError("Missing required prompt argument: `target`.")
+        raw_min = str(args.get("min_iq", "130") or "130").strip()
+        min_iq_val = int(raw_min) if raw_min.isdigit() else 130
+        target_str = target if isinstance(target, str) else json.dumps(target, ensure_ascii=False)
+        text = (
+            f"Run the A2A/MCP CI SARIF security gate against `{target_str}` with `min_iq={min_iq_val}`:\n"
+            f"1. Call `iq_export_ci_sarif` with `target` and `min_iq: {min_iq_val}`.\n"
+            "2. Present the `$GITHUB_STEP_SUMMARY` Markdown table, `passed` verdict, and OASIS SARIF `v2.1.0` results.\n"
+            "3. If any findings are present, call `iq_generate_remediation_plan` with `probe_findings` set to the "
+            "returned `findings` list to output concrete remediation code."
+        )
+        return {
+            "description": "Evaluate an AgentCard or .mcpb bundle for CI gating and export OASIS SARIF v2.1.0.",
             "messages": [{"role": "user", "content": {"type": "text", "text": text}}],
         }
 
@@ -516,7 +753,7 @@ def dispatch_resource_read(uri: str) -> dict[str, Any]:
                 }
             ]
         }
-    if clean_uri == "a2a-iq://rubric/8-dimensions-v1.1":
+    if clean_uri in ("a2a-iq://rubric/8-dimensions-v1.1", "a2a-iq://rubric/8-dimensions-v2.0"):
         return {
             "contents": [
                 {
@@ -572,9 +809,10 @@ def handle_jsonrpc_message(
                     "version": __version__,
                 },
                 "instructions": (
-                    "Use `iq_start_session` + `iq_submit_answers` to benchmark any LLM/agent's "
-                    "A2A v1.0.1 & MCP IQ (60-160), `iq_compare_a2a_agents` for multi-agent "
-                    "leaderboards, and `iq_generate_remediation_plan` for deterministic fixes."
+                    "Use `iq_start_session` (`quick`|`full`|`gauntlet`) + `iq_submit_answers` to benchmark "
+                    "A2A v1.0.1 & MCP IQ (60-160), `iq_audit_mcpb_bundle` for `.mcpb v0.3` bundles, "
+                    "`iq_stress_test_x402_mandate` for `x402`/AP2 safety, `iq_verify_attestation_jws` for "
+                    "Ed25519 certificates, and `iq_export_ci_sarif` for OASIS SARIF v2.1.0 CI gating."
                 ),
             },
         }

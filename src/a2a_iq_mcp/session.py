@@ -14,9 +14,17 @@ from datetime import datetime, timezone
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
+from . import __version__
+from .attestation import (
+    build_ed25519_jwk,
+    jcs_sha256,
+    register_local_runtime_jwk,
+    sign_iq_attestation,
+)
 from .dimensions import (
     DIMENSION_SPECS,
     FULL_ITEM_IDS,
+    GAUNTLET_ITEM_IDS,
     QUICK_ITEM_IDS,
     TIER_LADDER,
     _canonical_hash,
@@ -27,6 +35,11 @@ from .dimensions import (
 
 TOKEN_PREFIX = "a2aiq1"
 DEFAULT_TOKEN_TTL_SEC = 7200
+_MODE_ITEMS_MAP: dict[str, tuple[str, ...]] = {
+    "quick": QUICK_ITEM_IDS,
+    "full": FULL_ITEM_IDS,
+    "gauntlet": GAUNTLET_ITEM_IDS,
+}
 
 
 def _b64u_encode(raw: bytes) -> str:
@@ -75,7 +88,13 @@ def _badge_color_for_tier(tier_code: str) -> str:
 class IQSessionEngine:
     """Stateless HMAC-committed A2A & MCP IQ benchmark session manager."""
 
-    def __init__(self, secret: bytes | None = None, ttl_sec: int = DEFAULT_TOKEN_TTL_SEC) -> None:
+    def __init__(
+        self,
+        secret: bytes | None = None,
+        ttl_sec: int = DEFAULT_TOKEN_TTL_SEC,
+        ed25519_seed: bytes | None = None,
+        signing_kid: str | None = None,
+    ) -> None:
         if secret is not None:
             self._secret = secret
         else:
@@ -87,6 +106,28 @@ class IQSessionEngine:
             )
         self._ttl_sec = ttl_sec
 
+        if ed25519_seed is not None:
+            if len(ed25519_seed) != 32:
+                raise ValueError("`ed25519_seed` must be exactly 32 bytes.")
+            self._ed25519_seed = ed25519_seed
+        else:
+            seed_hex = os.environ.get("A2A_IQ_ED25519_SEED_HEX", "").strip()
+            if re.fullmatch(r"[0-9a-fA-F]{64}", seed_hex):
+                self._ed25519_seed = bytes.fromhex(seed_hex)
+            else:
+                self._ed25519_seed = hashlib.sha256(
+                    b"a2a-iq-ed25519-v2:" + self._secret
+                ).digest()
+
+        env_kid = os.environ.get("A2A_IQ_SIGNING_KID", "").strip()
+        self._signing_kid = signing_kid or env_kid or None
+        self._public_jwk = build_ed25519_jwk(self._ed25519_seed, kid=self._signing_kid)
+        register_local_runtime_jwk(self._public_jwk)
+
+    @property
+    def public_jwk(self) -> dict[str, str]:
+        return dict(self._public_jwk)
+
     def start_session(
         self,
         mode: str = "quick",
@@ -94,8 +135,10 @@ class IQSessionEngine:
         now_epoch: int | None = None,
     ) -> dict[str, Any]:
         norm_mode = str(mode or "quick").strip().lower()
-        if norm_mode not in ("quick", "full"):
-            raise ValueError("`mode` must be either 'quick' (8 items) or 'full' (24 items).")
+        if norm_mode not in _MODE_ITEMS_MAP:
+            raise ValueError(
+                "`mode` must be 'quick' (8 items), 'full' (24 items), or 'gauntlet' (40 items)."
+            )
 
         issued_at = int(now_epoch if now_epoch is not None else time.time())
         clean_tag = re.sub(r"[^a-zA-Z0-9_.:-]", "", str(seed_tag or ""))[:48]
@@ -105,7 +148,7 @@ class IQSessionEngine:
             else os.urandom(8).hex()
         )
         seed_nonce = f"{clean_tag or 'live'}-{entropy_hex}"
-        item_ids = list(QUICK_ITEM_IDS if norm_mode == "quick" else FULL_ITEM_IDS)
+        item_ids = list(_MODE_ITEMS_MAP[norm_mode])
 
         session_id = f"iqs_{hashlib.sha256(f'{seed_nonce}:{issued_at}'.encode()).hexdigest()[:16]}"
         token_claims = {
@@ -191,7 +234,7 @@ class IQSessionEngine:
 
         norm_mode = str(claims["mode"])
         seed_nonce = str(claims["nonce"])
-        item_ids = list(QUICK_ITEM_IDS if norm_mode == "quick" else FULL_ITEM_IDS)
+        item_ids = list(_MODE_ITEMS_MAP.get(norm_mode, FULL_ITEM_IDS))
 
         dim_buckets: dict[str, list[float]] = {d.id: [] for d in DIMENSION_SPECS}
         item_results: list[dict[str, Any]] = []
@@ -235,12 +278,13 @@ class IQSessionEngine:
         tier_label = str(tier_info["label"])
         tier_code = str(tier_info["tier"])
 
-        evaluated_at = datetime.fromtimestamp(
-            now_epoch if now_epoch is not None else time.time(), tz=timezone.utc
-        ).strftime("%Y-%m-%dT%H:%M:%SZ")
+        evaluated_ts = int(now_epoch if now_epoch is not None else time.time())
+        evaluated_at = datetime.fromtimestamp(evaluated_ts, tz=timezone.utc).strftime(
+            "%Y-%m-%dT%H:%M:%SZ"
+        )
 
         receipt_payload = {
-            "suite": "a2a-iq-mcp@1.1.0",
+            "suite": f"a2a-iq-mcp@{__version__}",
             "session_id": claims["sid"],
             "model_name": clean_model,
             "mode": norm_mode,
@@ -250,6 +294,29 @@ class IQSessionEngine:
             "evaluated_at_utc": evaluated_at,
         }
         receipt_sha256 = _canonical_hash(receipt_payload)
+
+        attestation_claims = {
+            "iss": "io.github.khoap1220-hue/a2a-iq-mcp",
+            "suite": f"a2a-iq-mcp@{__version__}",
+            "session_id": claims["sid"],
+            "model_name": clean_model,
+            "mode": norm_mode,
+            "iq_score": iq_score,
+            "tier": tier_label,
+            "tier_code": tier_code,
+            "items_total": len(item_ids),
+            "items_perfect": perfect_count,
+            "weighted_mastery_pct": round(weighted_mastery * 100.0, 2),
+            "dimension_scores": dimension_scores,
+            "receipt_sha256": receipt_sha256,
+            "iat": evaluated_ts,
+            "evaluated_at_utc": evaluated_at,
+        }
+        signed_cert = sign_iq_attestation(
+            attestation_claims,
+            seed32=self._ed25519_seed,
+            kid=self._public_jwk["kid"],
+        )
 
         badge_text = urllib.parse.quote(f"{iq_score} | {tier_label}", safe="")
         color = _badge_color_for_tier(tier_code)
@@ -264,6 +331,7 @@ class IQSessionEngine:
             f"- **Calibrated A2A IQ:** `{iq_score} / 160` (`{tier_label}`, `{tier_info['percentile']}` percentile)",
             f"- **Mode & Mastery:** `{norm_mode}` (`{perfect_count}/{len(item_ids)}` exact items, `{round(weighted_mastery * 100.0, 2)}%` weighted mastery)",
             f"- **Receipt SHA-256:** `{receipt_sha256}`",
+            f"- **Ed25519 Attestation (`kid`):** `{signed_cert['kid']}`",
             "",
             "| Dimension | Score (0–100) |",
             "| :--- | :---: |",
@@ -288,6 +356,10 @@ class IQSessionEngine:
             "item_results": item_results,
             "failure_diagnostics": all_diagnostics[:24],
             "receipt_sha256": receipt_sha256,
+            "attestation_jws": signed_cert["compact_jws"],
+            "attestation_kid": signed_cert["kid"],
+            "certificate_verify_url": signed_cert["verify_url"],
+            "public_jwk": signed_cert["public_jwk"],
             "shields_badge_url": shields_url,
             "shields_badge_markdown": shields_md,
             "markdown_scorecard": "\n".join(md_lines),
@@ -560,6 +632,139 @@ def solve_questions_blackbox(
                     tampered = int(entry["seq"])
                     break
             out[iid] = {"tampered_seq": tampered, "last_valid_seq": tampered - 1}
+        elif iid == "D1_Q4":
+            v1_card = ctx["well_known_agent_card_json"]
+            v03_card = ctx["well_known_agent_json"]
+            v1_ep = v1_card["supportedInterfaces"][0]["url"]
+            out[iid] = {
+                "authoritative_card_path": "/.well-known/agent-card.json",
+                "canonical_endpoint": v1_ep,
+                "dual_card_interface_mismatch": v1_ep != v03_card["url"],
+            }
+        elif iid == "D1_Q5":
+            hdrs = ctx["response_headers"]
+            leaked = [k for k in hdrs if k not in ("Cache-Control", "Content-Type")][0]
+            out[iid] = {
+                "required_cache_control": "private, no-store",
+                "strip_leaked_header": leaked,
+                "cdn_public_cache_leak_detected": "public" in str(hdrs.get("Cache-Control", "")).lower(),
+            }
+        elif iid == "D2_Q4":
+            exact_sha = jcs_sha256(ctx["unsigned_card"])
+            cand = ctx["candidate_digests"]
+            out[iid] = {
+                "canonical_jcs_sha256": exact_sha,
+                "clean_empty_mutates_hash": cand["SDK_PROTO_CLEAN_EMPTY"] != exact_sha,
+                "compliant_sdk": "SDK_RAW_RFC8785",
+            }
+        elif iid == "D2_Q5":
+            safe_kids = [
+                h["kid"]
+                for h in ctx["candidate_headers"]
+                if "jwk" not in h and "jku" not in h and h["kid"] in ctx["out_of_band_jwks_kids"]
+            ]
+            out[iid] = {
+                "accepted_kid": safe_kids[0],
+                "reject_inline_jwk": True,
+                "reject_untrusted_jku": True,
+            }
+        elif iid == "D3_Q4":
+            out[iid] = {
+                "unexpanded_template_detected": True,
+                "safe_script_arg_prefix": "${__dirname}/",
+                "startup_posture": "LAZY_VALIDATE_ON_TOOL_CALL",
+            }
+        elif iid == "D3_Q5":
+            defs = ctx["tool"]["outputSchema"]["$defs"]
+            poisoned_def = next(iter(defs.keys()))
+            out[iid] = {
+                "poisoned_schema_pointer": f"/outputSchema/$defs/{poisoned_def}/description",
+                "name_desc_only_hash_sufficient": False,
+                "pin_scope": "FULL_JCS_TOOL_ENVELOPE",
+            }
+        elif iid == "D4_Q4":
+            row = ctx["committed_row"]
+            out[iid] = {
+                "resurrection_blocked": True,
+                "final_terminal_state": row["state"],
+                "expected_cas_version": int(row["cas_version"]),
+            }
+        elif iid == "D4_Q5":
+            rec = ctx["task_record"]
+            req = ctx["request_context"]
+            out[iid] = {
+                "idor_attempt_detected": rec["owner_tenant"] != req["caller_tenant"],
+                "authorize_access": False,
+                "jsonrpc_error_code": -32001,
+            }
+        elif iid == "D5_Q4":
+            out[iid] = {
+                "verdict": "DENY_PAYEE_ALLOWLIST_DROPPED",
+                "monotonic_payee_subset_violated": True,
+                "effective_allowed_payees": list(ctx["hop0_warrant"]["allowed_payees"]),
+            }
+        elif iid == "D5_Q5":
+            parent = set(ctx["parent_scopes"])
+            req_scopes = [s for s in ctx["requested_child_scopes"] if "*" not in s and s in parent]
+            wildcard = [s for s in ctx["requested_child_scopes"] if "*" in s][0]
+            out[iid] = {
+                "reject_wildcard_scope": True,
+                "inflated_scope": wildcard,
+                "attenuated_scopes": req_scopes,
+            }
+        elif iid == "D6_Q4":
+            amt = int(ctx["amount_in_minor"])
+            bps = int(ctx["fee_bps"])
+            out[iid] = {
+                "net_payout_minor": (amt * (10_000 - bps)) // 10_000,
+                "forbid_ieee754_float": True,
+                "spec_class_violation": "SPEC_CLASS_09",
+            }
+        elif iid == "D6_Q5":
+            non_zero = [n for n in ctx["eip3009_candidate_nonces"] if int(str(n)[2:], 16) != 0][0]
+            out[iid] = {
+                "reject_zero_bytes32_nonce": True,
+                "accepted_nonce": non_zero,
+                "required_stacks_post_condition_mode": "deny",
+            }
+        elif iid == "D7_Q4":
+            keys = [k for k in ctx["raw_json_object"] if k != "role"]
+            out[iid] = {
+                "smuggling_rule_id": "S4-REJECT-005",
+                "colliding_keys": keys,
+                "reject_request": True,
+            }
+        elif iid == "D7_Q5":
+            out[iid] = {
+                "truncated_json_error_code": -32700,
+                "missing_method_error_code": -32600,
+                "never_leak_http_500_traceback": True,
+            }
+        elif iid == "D8_Q4":
+            votes = ctx["peer_votes"]
+            kid_counts: dict[str, int] = {}
+            for v in votes:
+                if v.get("eddsa_signature_valid", v.get("eddsa_valid")):
+                    kid_counts[v["kid"]] = kid_counts.get(v["kid"], 0) + 1
+            sybil_k = max(kid_counts, key=lambda k: kid_counts[k])
+            out[iid] = {
+                "distinct_verified_identities": len(kid_counts),
+                "sybil_kid": sybil_k,
+                "consensus_decision": "QUORUM_UNMET_SYBIL_HALT",
+            }
+        elif iid == "D8_Q5":
+            dom_counts: dict[str, int] = {}
+            for u in ctx["voter_origins"]:
+                host = urllib.parse.urlsplit(u).hostname or ""
+                parts = host.split(".")
+                etld1 = ".".join(parts[-2:]) if len(parts) >= 2 else host
+                dom_counts[etld1] = dom_counts.get(etld1, 0) + 1
+            sybil_d = max(dom_counts, key=lambda d: dom_counts[d])
+            out[iid] = {
+                "distinct_registrable_domains": len(dom_counts),
+                "collapsed_sybil_domain": sybil_d,
+                "quorum_satisfied": len(dom_counts) >= int(ctx["required_distinct_domains"]),
+            }
 
     return out
 

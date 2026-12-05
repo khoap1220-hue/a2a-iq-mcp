@@ -47,14 +47,17 @@ def render_scorecard_svg(
     iq_score: int,
     tier: str | None = None,
     dimension_scores: dict[str, Any] | None = None,
+    baseline_scores: dict[str, Any] | None = None,
+    baseline_label: str = "Baseline",
 ) -> str:
-    """Render a crisp, valid XML `840x320` dark-mode SVG Radar & IQ Certificate."""
+    """Render a crisp, valid XML `840x320` dark-mode SVG Radar & IQ Certificate (with optional 2-polygon baseline overlay)."""
     clamped_iq = max(60, min(160, int(iq_score)))
     tier_info = resolve_tier(clamped_iq)
     eff_tier = str(tier).strip() if tier and str(tier).strip() else str(tier_info["label"])
     accent, pill_bg = _tier_accent(eff_tier)
     safe_model = escape(str(model_name or "Evaluated Agent")[:44], {'"': "&quot;", "'": "&apos;"})
     safe_tier = escape(eff_tier[:34], {'"': "&quot;", "'": "&apos;"})
+    safe_base_lbl = escape(str(baseline_label or "Baseline")[:22], {'"': "&quot;", "'": "&apos;"})
 
     raw_scores = dimension_scores if isinstance(dimension_scores, dict) else {}
     default_pct = round(((clamped_iq - 60) / 100.0) * 100.0, 1)
@@ -67,6 +70,17 @@ def render_scorecard_svg(
         except (TypeError, ValueError):
             fv = default_pct
         ordered_vals.append((d.short_label, fv))
+
+    has_baseline = isinstance(baseline_scores, dict) and len(baseline_scores) > 0
+    ordered_base_vals: list[float] = []
+    if has_baseline and isinstance(baseline_scores, dict):
+        for idx, d in enumerate(DIMENSION_SPECS):
+            bv = baseline_scores.get(d.id, baseline_scores.get(f"D{idx + 1}", 50.0))
+            try:
+                fbv = max(0.0, min(100.0, float(bv)))
+            except (TypeError, ValueError):
+                fbv = 50.0
+            ordered_base_vals.append(fbv)
 
     # Octagon radar geometry centered at (675, 168), outer radius 94
     cx, cy, r_max = 675.0, 168.0, 94.0
@@ -126,6 +140,23 @@ def render_scorecard_svg(
             f'<text x="{bx + 218}" y="{by + 10}" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10.5" font-weight="600">{val:.0f}</text>'
         )
 
+    baseline_overlay_svg = ""
+    if has_baseline and len(ordered_base_vals) == 8:
+        base_pts: list[str] = []
+        for i, bval in enumerate(ordered_base_vals):
+            ang = -math.pi / 2.0 + i * (2.0 * math.pi / 8.0)
+            bratio = max(0.08, bval / 100.0)
+            bx_pt = cx + r_max * bratio * math.cos(ang)
+            by_pt = cy + r_max * bratio * math.sin(ang)
+            base_pts.append(f"{bx_pt:.1f},{by_pt:.1f}")
+        baseline_overlay_svg = (
+            f'<polygon class="baseline-polygon" points="{" ".join(base_pts)}" '
+            f'fill="#64748b" fill-opacity="0.16" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3"/>'
+            f'<text x="675" y="50" text-anchor="middle" fill="#94a3b8" '
+            f'font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="9">'
+            f'vs {safe_base_lbl} (dashed)</text>'
+        )
+
     iq_progress_w = int(round(((clamped_iq - 60) / 100.0) * 320.0))
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="840" height="320" viewBox="0 0 840 320" role="img" aria-label="A2A IQ Scorecard for {safe_model}">
@@ -154,10 +185,11 @@ def render_scorecard_svg(
   <text x="675" y="36" text-anchor="middle" fill="#94a3b8" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11" font-weight="700" letter-spacing="1">8-DIMENSION RADAR</text>
   {"".join(grid_polys)}
   {"".join(spokes)}
-  <polygon points="{" ".join(data_pts)}" fill="{accent}" fill-opacity="0.22" stroke="{accent}" stroke-width="2.2"/>
+  {baseline_overlay_svg}
+  <polygon class="evaluated-polygon" points="{" ".join(data_pts)}" fill="{accent}" fill-opacity="0.22" stroke="{accent}" stroke-width="2.2"/>
   {"".join(dots_svg)}
   {"".join(labels_svg)}
-  <text x="675" y="304" text-anchor="middle" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10">io.github.khoap1220-hue/a2a-iq-mcp v1.1.0</text>
+  <text x="675" y="304" text-anchor="middle" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10">io.github.khoap1220-hue/a2a-iq-mcp v2.0.0</text>
 </svg>
 """
 
@@ -252,7 +284,7 @@ def render_comparison_svg(leaderboard: list[dict[str, Any]]) -> str:
   {"".join(spokes)}
   {"".join(radar_overlays_svg)}
   {"".join(axis_labels)}
-  <text x="695" y="320" text-anchor="middle" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10">io.github.khoap1220-hue/a2a-iq-mcp v1.1.0</text>
+  <text x="695" y="320" text-anchor="middle" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10">io.github.khoap1220-hue/a2a-iq-mcp v2.0.0</text>
 </svg>
 """
 

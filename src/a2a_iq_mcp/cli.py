@@ -1,4 +1,4 @@
-"""Command-line interface for `a2a-iq-mcp`."""
+"""Command-line interface for `a2a-iq-mcp` (`v2.0.0`)."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import json
 import os
 import sys
 from pathlib import Path
+from typing import Any
 
 os.environ.setdefault("PYTHONDONTWRITEBYTECODE", "1")
 sys.dont_write_bytecode = True
@@ -14,6 +15,7 @@ sys.dont_write_bytecode = True
 from . import __version__  # noqa: E402
 from .mcp_server import serve_stdio  # noqa: E402
 from .prober import compare_a2a_agents, probe_live_a2a_agent  # noqa: E402
+from .sarif_gate import _detect_and_evaluate, finalize_ci_gate_evaluations  # noqa: E402
 from .session import run_selftest  # noqa: E402
 from .svg_scorecard import render_icon_png, render_scorecard_svg  # noqa: E402
 
@@ -23,7 +25,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="a2a-iq-mcp",
         description=(
             "Zero-dependency 8-Dimension A2A v1.0.1 & MCP Agent IQ Benchmark Suite "
-            "(60-160 IQ scale, stdio MCP server, multi-agent leaderboard & SVG scorecard)."
+            "(60-160 IQ scale, 12-tool stdio MCP server, .mcpb v0.3 auditor, x402 stress-tester & SARIF CI gate)."
         ),
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
@@ -36,7 +38,7 @@ def build_parser() -> argparse.ArgumentParser:
         "selftest",
         help="Run deterministic Sovereign Reference Agent vs Fragile Baseline IQ benchmark.",
     )
-    p_self.add_argument("--mode", choices=["quick", "full"], default="quick")
+    p_self.add_argument("--mode", choices=["quick", "full", "gauntlet"], default="quick")
     p_self.add_argument("--json", action="store_true", help="Emit machine-readable JSON output.")
 
     p_probe = sub.add_parser(
@@ -59,8 +61,19 @@ def build_parser() -> argparse.ArgumentParser:
     p_cmp.add_argument("--no-strict-v1", action="store_true")
     p_cmp.add_argument("--json", action="store_true", help="Emit JSON leaderboard.")
 
+    p_gate = sub.add_parser(
+        "ci-gate",
+        help="Evaluate AgentCard and/or .mcpb bundle against --min-iq and emit OASIS SARIF v2.1.0.",
+    )
+    p_gate.add_argument("--card", help="Path or public HTTPS URL to an A2A AgentCard JSON.")
+    p_gate.add_argument("--mcpb", help="Path to a .mcpb archive, unpacked folder, or manifest.json.")
+    p_gate.add_argument("--min-iq", type=int, default=130, help="Minimum passing IQ (default: 130).")
+    p_gate.add_argument("--sarif-out", help="Output path for OASIS SARIF v2.1.0 JSON report.")
+    p_gate.add_argument("--summary-out", help="Output path for GitHub Actions Markdown step summary.")
+    p_gate.add_argument("--json", action="store_true", help="Emit full JSON evaluation to stdout.")
+
     p_svg = sub.add_parser("render-svg", help="Render an 840x320 dark-mode SVG IQ scorecard.")
-    p_svg.add_argument("--model", default="Sovereign Reference Agent v1.1")
+    p_svg.add_argument("--model", default="Sovereign Reference Agent v2.0")
     p_svg.add_argument("--iq", type=int, default=155)
     p_svg.add_argument("--out", required=True, help="Output SVG file path.")
 
@@ -69,6 +82,48 @@ def build_parser() -> argparse.ArgumentParser:
     p_icon.add_argument("--out", required=True, help="Output PNG file path.")
 
     return parser
+
+
+def _run_ci_gate(args: argparse.Namespace) -> int:
+    evaluations: list[dict[str, Any]] = []
+    try:
+        if args.card:
+            evaluations.append(_detect_and_evaluate(args.card, target_type="agent_card"))
+        if args.mcpb:
+            evaluations.append(_detect_and_evaluate(args.mcpb, target_type="mcpb"))
+        if not evaluations:
+            sys.stderr.write("ci-gate error: specify `--card <path_or_url>` and/or `--mcpb <path>`.\n")
+            return 2
+        gate_res = finalize_ci_gate_evaluations(evaluations, min_iq=args.min_iq)
+    except Exception as exc:
+        sys.stderr.write(f"ci-gate error: {exc}\n")
+        return 2
+
+    if args.sarif_out:
+        sarif_path = Path(args.sarif_out)
+        sarif_path.parent.mkdir(parents=True, exist_ok=True)
+        sarif_path.write_text(
+            json.dumps(gate_res["sarif"], indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+
+    summary_target = args.summary_out or os.environ.get("GITHUB_STEP_SUMMARY", "").strip()
+    if summary_target:
+        sum_path = Path(summary_target)
+        sum_path.parent.mkdir(parents=True, exist_ok=True)
+        with sum_path.open("a" if not args.summary_out else "w", encoding="utf-8") as fh:
+            fh.write(gate_res["step_summary_markdown"])
+
+    if args.json:
+        sys.stdout.write(json.dumps(gate_res, indent=2, ensure_ascii=False) + "\n")
+    else:
+        status_word = "PASS" if gate_res["passed"] else "FAIL"
+        sys.stdout.write(
+            f"a2a-iq-mcp v{__version__} CI Gate: {status_word} | "
+            f"IQ {gate_res['evaluated_iq']}/160 (min {gate_res['min_iq']}) | "
+            f"critical={gate_res['critical_count']} | findings={gate_res['findings_count']}\n"
+        )
+    return int(gate_res["exit_code"])
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -115,6 +170,9 @@ def main(argv: list[str] | None = None) -> int:
         else:
             sys.stdout.write(cmp_rep["markdown_leaderboard"] + "\n")
         return 0
+
+    if cmd == "ci-gate":
+        return _run_ci_gate(args)
 
     if cmd == "render-svg":
         svg = render_scorecard_svg(model_name=args.model, iq_score=args.iq)

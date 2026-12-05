@@ -2,6 +2,16 @@
 
 All notable changes to `a2a-iq-mcp` are documented in this file.
 
+## [2.0.0] - 2026-12-05
+
+### Added
+- **40-Scenario `gauntlet` Benchmark Mode (`5` Items/Dimension Across `D1..D8`):** Expands the deterministic scenario bank from `24` (`full`) to `40` (`gauntlet`) while preserving 100% backward compatibility on `quick` (`8` items) and `full` (`24` items). Adds 16 deep v2 scenarios covering dual-card split-brain (`agent-card.json` vs `agent.json`), extended card CDN cache/header leaks, `A2A#2122` ProtoJSON `cleanEmpty()` vs RFC 8785 JCS SHA-256 divergence, inline `jwk`/`jku` header injection, `.mcpb v0.3` unexpanded `${user_config.*}` cold-start crashes, `outputSchema.$defs` prompt poisoning, SQLite-WAL CAS terminal resurrection, `AgentInterface.tenant` IDOR, multi-hop `allowed_payees` omission (`arXiv:2612.03456v1`), wildcard `a2a:*` inflation, `SPEC_CLASS_09` float fee drift, EIP-3009 zero-nonce replay & `stacks:1` sBTC `post_condition_mode="deny"`, `S4-REJECT-005` dual-case key collisions, `-32700`/`-32600` JSON-RPC framing, and `2f + 1` Sybil quorum collapse across shared `kid` and registrable `eTLD+1` domains.
+- **Pure-Python RFC 8032 Ed25519 + RFC 8785 JCS Attestation Engine (`src/a2a_iq_mcp/attestation.py` & `iq_verify_attestation_jws`):** Zero-dependency Twisted Edwards Ed25519 signer/verifier and offline JWS certificate verifier pinned to `TRUSTED_IQ_JWKS` (`a2a-live-node-ed25519-2026-12-v1` and `khoaphan-dev-ed25519-2026-12-v3`), supporting raw `compact_jws` tokens and `https://khoaphan.dev/a2a-iq/?cert=<jws>` URLs.
+- **Anthropic `.mcpb` Manifest `v0.3` Bundle Auditor (`iq_audit_mcpb_bundle`):** Audits `.mcpb` archives, unpacked folders, or raw `manifest.json` payloads across `${__dirname}` external-`cwd` safety, `256x256` `icon.png` IHDR verification, `prompts[]` presence, unexpanded `${user_config.*}` cold-start handling, and archive bloat (`mcpb_iq` `60–160`).
+- **`x402 v2` & `AP2` Mandate Adversarial Stress-Tester (`iq_stress_test_x402_mandate`):** Deterministically checks `SPEC_CLASS_09` float rejection, negative `slippage_bps`, `eip155:8453` Base USDC & `stacks:1` sBTC `post_condition_mode="deny"`, non-zero 32-byte EIP-3009 nonces, `allowed_payees` binding, and 4-tuple idempotency (`payment_iq` `60–160`).
+- **OASIS SARIF `v2.1.0` Exporter, CLI `ci-gate` & Composite GitHub Action (`iq_export_ci_sarif` + `action.yml`):** Enables `uses: khoap1220-hue/a2a-iq-mcp@v2` (`0` `pip install` wait time, `< 2s` stdlib execution) and `a2a-iq-mcp ci-gate` exiting `0` iff `iq >= min_iq` and `0` `CRITICAL` findings (`2` otherwise), outputting SARIF `v2.1.0` + `$GITHUB_STEP_SUMMARY` Markdown tables.
+- **2-Polygon Baseline Radar SVG Overlay & 2 New Slash-Prompts:** Upgraded `iq_render_scorecard_svg` with `baseline_scores` overlay and added `gauntlet-40q-deep-audit` + `ci-gate-sarif-check` prompts (`12` tools & `5` prompts total).
+
 ## [1.1.0] - 2026-12-04
 
 ### Added

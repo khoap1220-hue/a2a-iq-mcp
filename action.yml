@@ -1,0 +1,84 @@
+name: "A2A & MCP Agent IQ Security Gate"
+description: "Zero-dependency (<2s) A2A v1.0.1 AgentCard & .mcpb v0.3 CI security gate emitting OASIS SARIF v2.1.0 and GitHub Step Summary."
+author: "Khoa Phan"
+
+branding:
+  icon: "shield"
+  color: "purple"
+
+inputs:
+  card:
+    description: "Path or public HTTPS URL to an A2A AgentCard JSON (`/.well-known/agent-card.json`)."
+    required: false
+    default: ""
+  mcpb:
+    description: "Path to an Anthropic `.mcpb` archive, unpacked bundle folder, or `manifest.json`."
+    required: false
+    default: ""
+  min-iq:
+    description: "Minimum required A2A/MCP IQ threshold (60-160). Exits 2 on failure or any CRITICAL finding."
+    required: false
+    default: "130"
+  sarif-out:
+    description: "Output file path for the OASIS SARIF v2.1.0 report."
+    required: false
+    default: "a2a-iq-results.sarif"
+  summary-out:
+    description: "Optional Markdown summary file path (automatically appends to $GITHUB_STEP_SUMMARY when omitted)."
+    required: false
+    default: ""
+
+outputs:
+  iq-score:
+    description: "Evaluated calibrated A2A/MCP IQ score (60-160)."
+    value: ${{ steps.gate.outputs.iq_score }}
+  passed:
+    description: "Boolean string ('true' or 'false') indicating whether the CI gate passed."
+    value: ${{ steps.gate.outputs.passed }}
+  sarif-path:
+    description: "Path to the generated OASIS SARIF v2.1.0 JSON report."
+    value: ${{ steps.gate.outputs.sarif_path }}
+
+runs:
+  using: "composite"
+  steps:
+    - id: gate
+      name: Run Zero-Dependency A2A-IQ SARIF Security Gate
+      shell: bash
+      env:
+        PYTHONDONTWRITEBYTECODE: "1"
+        PYTHONPATH: "${{ github.action_path }}/src"
+        INPUT_CARD: "${{ inputs.card }}"
+        INPUT_MCPB: "${{ inputs.mcpb }}"
+        INPUT_MIN_IQ: "${{ inputs.min-iq }}"
+        INPUT_SARIF_OUT: "${{ inputs.sarif-out }}"
+        INPUT_SUMMARY_OUT: "${{ inputs.summary-out }}"
+      run: |
+        set -euo pipefail
+        PY_BIN="python3"
+        if ! command -v python3 >/dev/null 2>&1; then
+          PY_BIN="python"
+        fi
+        CMD=("$PY_BIN" -B -m a2a_iq_mcp.cli ci-gate --min-iq "${INPUT_MIN_IQ}" --json)
+        if [ -n "${INPUT_CARD}" ]; then
+          CMD+=(--card "${INPUT_CARD}")
+        fi
+        if [ -n "${INPUT_MCPB}" ]; then
+          CMD+=(--mcpb "${INPUT_MCPB}")
+        fi
+        if [ -n "${INPUT_SARIF_OUT}" ]; then
+          CMD+=(--sarif-out "${INPUT_SARIF_OUT}")
+          echo "sarif_path=${INPUT_SARIF_OUT}" >> "${GITHUB_OUTPUT}"
+        fi
+        if [ -n "${INPUT_SUMMARY_OUT}" ]; then
+          CMD+=(--summary-out "${INPUT_SUMMARY_OUT}")
+        fi
+        set +e
+        OUT_JSON="$("${CMD[@]}")"
+        EXIT_CODE=$?
+        set -e
+        if [ -n "${OUT_JSON}" ]; then
+          "$PY_BIN" -B -c 'import json, os, sys; d = json.loads(sys.argv[1]); f = open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8"); f.write(f"iq_score={d.get(\"evaluated_iq\", 0)}\npassed={str(bool(d.get(\"passed\"))).lower()}\n"); f.close()' "${OUT_JSON}"
+          echo "${OUT_JSON}"
+        fi
+        exit "${EXIT_CODE}"

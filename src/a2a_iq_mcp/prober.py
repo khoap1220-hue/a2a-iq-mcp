@@ -188,7 +188,7 @@ def _open_pinned_https_request(
             headers={
                 "Host": sni_host if port == 443 else f"{sni_host}:{port}",
                 "Accept": "application/json",
-                "User-Agent": "a2a-iq-mcp/1.1.0 (+https://github.com/khoap1220-hue/a2a-iq-mcp)",
+                "User-Agent": "a2a-iq-mcp/2.0.0 (+https://github.com/khoap1220-hue/a2a-iq-mcp)",
                 "Connection": "close",
             },
         )

@@ -33,7 +33,7 @@ def _minimal_clean_env(extra_pythonpath: Path | None = None) -> dict[str, str]:
 
 
 def test_all_eight_tools_present_and_readonly() -> None:
-    assert len(MCP_TOOLS) == 8
+    assert len(MCP_TOOLS) == 12
     expected_names = {
         "iq_start_session",
         "iq_submit_answers",
@@ -43,6 +43,10 @@ def test_all_eight_tools_present_and_readonly() -> None:
         "iq_reference_tiers",
         "iq_compare_a2a_agents",
         "iq_generate_remediation_plan",
+        "iq_audit_mcpb_bundle",
+        "iq_stress_test_x402_mandate",
+        "iq_verify_attestation_jws",
+        "iq_export_ci_sarif",
     }
     assert {t["name"] for t in MCP_TOOLS} == expected_names
     for tool in MCP_TOOLS:
@@ -66,7 +70,7 @@ def test_inprocess_jsonl_and_content_length_framing() -> None:
     body_part = out_bytes.split(b"\r\n\r\n", 1)[1]
     parsed = json.loads(body_part.decode("utf-8"))
     assert parsed["result"]["serverInfo"]["name"] == "a2a-iq-mcp"
-    assert parsed["result"]["serverInfo"]["version"] == "1.1.0"
+    assert parsed["result"]["serverInfo"]["version"] == "2.0.0"
 
 
 def test_protocol_version_fallback_and_error_codes() -> None:
@@ -128,13 +132,13 @@ def test_real_subprocess_stdio_full_e2e_session() -> None:
         proc.stdin.flush()
 
         r_tools = rpc({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
-        assert len(r_tools["result"]["tools"]) == 8
+        assert len(r_tools["result"]["tools"]) == 12
 
         r_res = rpc({"jsonrpc": "2.0", "id": 3, "method": "resources/list"})
         assert len(r_res["result"]["resources"]) == 2
 
         r_prompts = rpc({"jsonrpc": "2.0", "id": 4, "method": "prompts/list"})
-        assert len(r_prompts["result"]["prompts"]) == 3
+        assert len(r_prompts["result"]["prompts"]) == 5
 
         r_start = rpc(
             {
@@ -225,7 +229,7 @@ def test_mcpb_offline_bundle_unpack_external_tempdir_cwd_and_sub50ms_boot(tmp_pa
             zf.extractall(unpack_dir)
 
         loaded_manifest = json.loads((unpack_dir / "manifest.json").read_text(encoding="utf-8"))
-        assert loaded_manifest["version"] == "1.1.0"
+        assert loaded_manifest["version"] == "2.0.0"
         assert loaded_manifest["icon"] == "icon.png"
         assert (unpack_dir / "icon.png").stat().st_size > 2048
         assert loaded_manifest["server"]["mcp_config"]["args"] == [
@@ -267,7 +271,7 @@ def test_mcpb_offline_bundle_unpack_external_tempdir_cwd_and_sub50ms_boot(tmp_pa
             proc.stdin.write(init_line)
             proc.stdin.flush()
             first_resp = json.loads(proc.stdout.readline().decode("utf-8"))
-            assert first_resp["result"]["serverInfo"]["version"] == "1.1.0"
+            assert first_resp["result"]["serverInfo"]["version"] == "2.0.0"
 
             # 2. Measure pure MCP server roundtrip latency (< 50ms!) from external cwd with 0 env vars
             t0 = time.perf_counter()
@@ -279,8 +283,8 @@ def test_mcpb_offline_bundle_unpack_external_tempdir_cwd_and_sub50ms_boot(tmp_pa
             r_resources = json.loads(proc.stdout.readline().decode("utf-8"))
             rpc_ms = (time.perf_counter() - t0) * 1000.0
 
-            assert len(r_tools["result"]["tools"]) == 8
-            assert len(r_prompts["result"]["prompts"]) == 3
+            assert len(r_tools["result"]["tools"]) == 12
+            assert len(r_prompts["result"]["prompts"]) == 5
             assert len(r_resources["result"]["resources"]) == 2
             assert rpc_ms < 50.0, f"Expected <50ms stdio handshake/dispatch, got {rpc_ms:.2f}ms"
         finally:

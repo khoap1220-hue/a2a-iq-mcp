@@ -347,11 +347,13 @@ def test_prompts_list_returns_three_prompts() -> None:
     resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 10, "method": "prompts/list"})
     assert resp is not None
     prompts = resp["result"]["prompts"]
-    assert len(prompts) == 3
+    assert len(prompts) == 5
     assert [p["name"] for p in prompts] == [
         "benchmark-this-model",
         "compare-live-a2a-agents",
         "audit-mcpb-bundle-quality",
+        "gauntlet-40q-deep-audit",
+        "ci-gate-sarif-check",
     ]
 
 
@@ -522,9 +524,9 @@ def test_icon_png_valid_256x256_rgba_and_deterministic() -> None:
 
 
 def test_manifest_json_and_version_parity_across_repo() -> None:
-    assert __version__ == "1.1.0"
+    assert __version__ == "2.0.0"
     manifest = json.loads((REPO_ROOT / "manifest.json").read_text(encoding="utf-8"))
-    assert manifest["version"] == "1.1.0"
+    assert manifest["version"] == "2.0.0"
     assert manifest["icon"] == "icon.png"
     assert manifest["documentation"] == "https://khoaphan.dev/a2a-iq/"
     assert manifest["support"] == "https://github.com/khoap1220-hue/a2a-iq-mcp/issues"
@@ -536,13 +538,13 @@ def test_manifest_json_and_version_parity_across_repo() -> None:
         "runtimes": {"python": ">=3.10"},
     }
     assert len(MCP_RESOURCES) == 2
-    assert get_reference_leaderboard_profiles()["suite_version"] == "1.1.0"
-    assert "v1.1.0" in get_rubric_markdown_v1_1()
+    assert get_reference_leaderboard_profiles()["suite_version"] == "2.0.0"
+    assert "v2.0.0" in get_rubric_markdown_v1_1()
 
 
 def test_server_json_registry_metadata_v110() -> None:
     srv = json.loads((REPO_ROOT / "server.json").read_text(encoding="utf-8"))
-    assert srv["version"] == "1.1.0"
+    assert srv["version"] == "2.0.0"
     assert len(srv["description"]) <= 100
     assert srv["icons"] == [
         {
@@ -553,7 +555,7 @@ def test_server_json_registry_metadata_v110() -> None:
     ]
     pkg = srv["packages"][0]
     assert pkg["registryType"] == "mcpb"
-    assert pkg["identifier"].endswith("/v1.1.0/a2a-iq-mcp.mcpb")
+    assert pkg["identifier"].endswith("/v2.0.0/a2a-iq-mcp.mcpb")
     assert len(pkg["fileSha256"]) == 64
 
 

@@ -2,8 +2,8 @@
   "manifest_version": "0.3",
   "name": "a2a-iq-mcp",
   "display_name": "A2A & MCP Agent IQ Benchmark Suite",
-  "version": "1.1.0",
-  "description": "Zero-dependency 8-Dimension A2A v1.0.1 & MCP Agent IQ Benchmark Server with 8 read-only tools, multi-agent leaderboards, and deterministic remediation.",
+  "version": "2.0.0",
+  "description": "Zero-dependency 8-Dimension A2A v1.0.1 & MCP Agent IQ Suite with 12 read-only tools: 40Q Gauntlet, .mcpb v0.3 auditor, x402 stress-tester, Ed25519 JWS verifier & SARIF CI gate.",
   "author": {
     "name": "Khoa Phan",
     "email": "khoa@khoaphan.dev",
@@ -22,10 +22,13 @@
     "a2a",
     "agent2agent",
     "benchmark",
+    "ed25519",
     "evals",
     "jcs",
     "jwks",
     "mcp",
+    "mcpb",
+    "sarif",
     "security",
     "x402"
   ],
@@ -43,41 +46,57 @@
   "tools": [
     {
       "name": "iq_start_session",
-      "description": "Start an anti-cheat deterministic A2A v1.0.1 & MCP IQ benchmark session. Returns an HMAC-signed `session_token` and 8 (`quick`) or 24 (`full`) parameterized engineering scenarios across 8 dimensions without exposing the answer key."
+      "description": "Start an anti-cheat deterministic A2A v1.0.1 & MCP IQ benchmark session (`quick` 8Q, `full` 24Q, or `gauntlet` 40Q) returning an HMAC-signed `session_token` without exposing the answer key."
     },
     {
       "name": "iq_submit_answers",
-      "description": "Grade answers for an `iq_start_session` challenge token onto the calibrated 60-160 A2A IQ scale (Mean=100, SD=15), returning S+/S/A/B/C tier, 8-dimension radar scores, failure diagnostics, SHA-256 Scorecard Receipt, and copy-paste Shields.io Markdown."
+      "description": "Grade answers onto the calibrated 60-160 A2A IQ scale, returning S+/S/A/B/C tier, 8-dimension radar scores, Ed25519 `attestation_jws` certificate, SHA-256 Receipt, and Shields.io Markdown."
     },
     {
       "name": "iq_probe_live_a2a_agent",
-      "description": "Actively fetch and grade any public HTTPS A2A agent's `/.well-known/agent-card.json` and `/.well-known/jwks.json` (protected by an SSRF DNS-pinning guard refusing private/loopback IPs) to compute its Live Endpoint Readiness Score (0-100)."
+      "description": "Actively fetch and grade any public HTTPS A2A agent's `/.well-known/agent-card.json` and `/.well-known/jwks.json` under an SSRF DNS-pinning guard (0-100 Readiness Score)."
     },
     {
       "name": "iq_audit_mcp_toolset_quality",
-      "description": "Audit and score any MCP server's `tools/list` JSON (0-100) across JSON Schema completeness, `readOnlyHint`/`destructiveHint` truthfulness, token efficiency, and 5-layer prompt-injection / invisible-Unicode hygiene."
+      "description": "Audit and score any MCP server's `tools/list` JSON (0-100) across JSON Schema completeness, `readOnlyHint`/`destructiveHint` truthfulness, token efficiency, and 5-layer anti-poisoning."
     },
     {
       "name": "iq_render_scorecard_svg",
-      "description": "Render a crisp, self-contained 840x320 dark-mode SVG 8-Dimension Radar & A2A IQ Certificate suitable for embedding in GitHub READMEs, PRs, and agent release notes."
+      "description": "Render a crisp 840x320 dark-mode SVG 8-Dimension Radar & A2A IQ Certificate with optional 2-polygon `baseline_scores` overlay."
     },
     {
       "name": "iq_reference_tiers",
-      "description": "Return the complete 8-Dimension A2A v1.0.1 & MCP 2026-07-28 benchmark specification, weights, IQ calibration curve (60-160, Mean=100, SD=15), and S+/S/A/B/C tier ladder."
+      "description": "Return the complete 8-Dimension A2A v1.0.1 & MCP 2026-07-28 benchmark specification, modes (`quick`/`full`/`gauntlet`), weights, and S+/S/A/B/C tier ladder."
     },
     {
       "name": "iq_compare_a2a_agents",
-      "description": "Concurrently probe 2 to 5 public HTTPS A2A agents (`agent-card.json`, `agent.json`, `jwks.json`) under an SSRF DNS-pinning guard, ranking Discovery, Protocol v1.0.1, RFC 8785 JCS/Ed25519 JWKS, `S4-REJECT-005` ProtoJSON hygiene, and Skills with Markdown + SVG."
+      "description": "Concurrently probe 2 to 5 public HTTPS A2A agents (`agent-card.json`, `agent.json`, `jwks.json`) under an SSRF DNS-pinning guard with Markdown leaderboard + comparative SVG."
     },
     {
       "name": "iq_generate_remediation_plan",
-      "description": "Generate prioritized, deterministic code-level A2A/MCP remediation guardrails (RFC 8785 JCS, `S4-REJECT-005` ProtoJSON allowlist, `ToolAnnotations` pinning, `x402` integer math, OAuth scope attenuation) from dimension scores or probe findings."
+      "description": "Generate prioritized, deterministic code-level A2A/MCP remediation guardrails (RFC 8785 JCS, `S4-REJECT-005` ProtoJSON allowlist, `ToolAnnotations` pinning, `x402` integer math, OAuth attenuation)."
+    },
+    {
+      "name": "iq_audit_mcpb_bundle",
+      "description": "Audit a `.mcpb` archive path, unpacked directory, or raw `manifest.json` against Anthropic `.mcpb` Manifest v0.3 zero-crash gates (`${__dirname}`, `icon.png`, `prompts[]`, `${user_config.*}`, bloat)."
+    },
+    {
+      "name": "iq_stress_test_x402_mandate",
+      "description": "Run deterministic adversarial checks on an `x402 v2` payment payload or `AP2` mandate (`SPEC_CLASS_09` float rejection, slippage, Base USDC / sBTC post-conditions, EIP-3009 nonce, 4-tuple idempotency)."
+    },
+    {
+      "name": "iq_verify_attestation_jws",
+      "description": "Offline RFC 8032 Ed25519 + RFC 8785 JCS verifier for any `A2A-IQ v2.0` `compact_jws` or `https://khoaphan.dev/a2a-iq/?cert=<jws>` URL against `TRUSTED_IQ_JWKS`."
+    },
+    {
+      "name": "iq_export_ci_sarif",
+      "description": "Evaluate an AgentCard JSON/URL, `.mcpb` manifest/path, or IQ session result against `min_iq` (default 130) and emit valid OASIS SARIF v2.1.0 JSON + GitHub Step Summary Markdown."
     }
   ],
   "prompts": [
     {
       "name": "benchmark-this-model",
-      "description": "Start a quick 8-scenario deterministic A2A & MCP IQ benchmark session, solve all 8 scenarios, submit via iq_submit_answers, and render the SVG IQ certificate.",
+      "description": "Start a deterministic A2A & MCP IQ benchmark session (`quick` 8Q, `full` 24Q, or `gauntlet` 40Q), solve all scenarios, submit via `iq_submit_answers`, and render the SVG certificate.",
       "arguments": [
         "mode"
       ],
@@ -93,11 +112,28 @@
     },
     {
       "name": "audit-mcpb-bundle-quality",
-      "description": "Audit an MCP server or .mcpb bundle's tools/list JSON and output concrete schema upgrades.",
+      "description": "Audit an MCP server or `.mcpb` bundle's `tools/list` JSON and output concrete schema upgrades.",
       "arguments": [
         "tools_json"
       ],
       "text": "Run `iq_audit_mcp_toolset_quality` on `${arguments.tools_json}` and generate concrete schema and ToolAnnotations fixes via `iq_generate_remediation_plan`."
+    },
+    {
+      "name": "gauntlet-40q-deep-audit",
+      "description": "Run the 40-scenario `gauntlet` A2A v1.0.1 & MCP deep benchmark, verify Ed25519 `attestation_jws` offline, and render a 2-polygon baseline radar SVG.",
+      "arguments": [
+        "seed_tag"
+      ],
+      "text": "Call `iq_start_session` with mode='gauntlet' (seed_tag=${arguments.seed_tag}), solve all 40 scenarios, submit via `iq_submit_answers`, verify `attestation_jws` via `iq_verify_attestation_jws`, and render a 2-polygon comparison SVG."
+    },
+    {
+      "name": "ci-gate-sarif-check",
+      "description": "Evaluate an A2A AgentCard or `.mcpb` bundle against `min_iq` via `iq_export_ci_sarif` and emit OASIS SARIF v2.1.0 + remediation code.",
+      "arguments": [
+        "target",
+        "min_iq"
+      ],
+      "text": "Call `iq_export_ci_sarif` on target `${arguments.target}` (min_iq=${arguments.min_iq}) and pass any findings into `iq_generate_remediation_plan`."
     }
   ],
   "compatibility": {
