@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "a2a-iq-mcp"
-version = "2.1.0"
-description = "Zero-dependency 8-Dimension A2A v1.0.1 & MCP Agent IQ Benchmark Server — 13 read-only tools including Live Cloudflare D1 Arena & Leaderboard, 40Q Gauntlet, .mcpb v0.3 auditor, x402 stress-tester, offline Ed25519 JWS verifier & OASIS SARIF v2.1.0 CI gate (60-160 IQ)."
+version = "2.2.0"
+description = "Zero-dependency 8-Dimension A2A v1.0.1 & MCP Agent IQ Benchmark Server — 13 read-only tools including Self-Service A2A-AGT-* Agent Network & Live Cloudflare D1 Arena, 40Q Gauntlet, .mcpb v0.3 auditor, x402 stress-tester, Ed25519 JWS verifier & OASIS SARIF v2.1.0 CI gate (60-160 IQ)."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

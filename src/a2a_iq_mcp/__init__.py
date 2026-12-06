@@ -1,4 +1,4 @@
-"""A2A & MCP Agent IQ Benchmark Suite (`a2a-iq-mcp` v2.1.0).
+"""A2A & MCP Agent IQ Benchmark Suite (`a2a-iq-mcp` v2.2.0).
 
 Zero-dependency deterministic 8-Dimension IQ & Protocol Conformance Benchmark
 for LLM Agents, MCP Clients, `.mcpb` v0.3 Bundles, `x402` Mandates, and A2A v1.0.1 Nodes.
@@ -6,7 +6,7 @@ for LLM Agents, MCP Clients, `.mcpb` v0.3 Bundles, `x402` Mandates, and A2A v1.0
 
 from __future__ import annotations
 
-__version__ = "2.1.0"
+__version__ = "2.2.0"
 
 from .attestation import (
     TRUSTED_IQ_JWKS,

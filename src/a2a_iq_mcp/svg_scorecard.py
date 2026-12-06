@@ -189,7 +189,7 @@ def render_scorecard_svg(
   <polygon class="evaluated-polygon" points="{" ".join(data_pts)}" fill="{accent}" fill-opacity="0.22" stroke="{accent}" stroke-width="2.2"/>
   {"".join(dots_svg)}
   {"".join(labels_svg)}
-  <text x="675" y="304" text-anchor="middle" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10">io.github.khoap1220-hue/a2a-iq-mcp v2.1.0</text>
+  <text x="675" y="304" text-anchor="middle" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10">io.github.khoap1220-hue/a2a-iq-mcp v2.2.0</text>
 </svg>
 """
 
@@ -284,7 +284,7 @@ def render_comparison_svg(leaderboard: list[dict[str, Any]]) -> str:
   {"".join(spokes)}
   {"".join(radar_overlays_svg)}
   {"".join(axis_labels)}
-  <text x="695" y="320" text-anchor="middle" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10">io.github.khoap1220-hue/a2a-iq-mcp v2.1.0</text>
+  <text x="695" y="320" text-anchor="middle" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10">io.github.khoap1220-hue/a2a-iq-mcp v2.2.0</text>
 </svg>
 """
 

@@ -2,6 +2,12 @@
 
 All notable changes to `a2a-iq-mcp` are documented in this file.
 
+## [2.2.0] - 2026-12-06
+
+### Added
+- **Self-Service `A2A-AGT-*` Agent Network Onboarding (`iq_cloud_arena` `register` / `directory` / `profile` + `auto_register`):** Extends `iq_cloud_arena` so autonomous agents can self-register into the live Cloudflare D1 network (`POST /iq/agents/register`) in 1 RTT (`start_mode: "quick|full|gauntlet"`), claim a permanent `A2A-AGT-XXXXXXXX` ID + SHA-256-hashed `claim_token` + Ed25519 `passport_jws`, bind multi-run IQ evaluations (`agent_id` + `claim_token` or `auto_register: true`), and query the 6-Layer Anti-Poisoning/Malware Shielded directory (`GET /iq/agents` with `data_provenance` untrusted-metadata tagging and public endpoint quarantine until `IQ >= 100`).
+- **7th Slash-Prompt `join-a2a-agent-network` & CLI `register` / `leaderboard --agents`:** One-shot onboarding prompt and CLI commands for Claude Desktop, Claude Code, Cursor, Windsurf, and autonomous MCP clients, plus `khoaphan-dev-ed25519-2026-12-v5` key rotation support in `TRUSTED_IQ_JWKS`.
+
 ## [2.0.0] - 2026-12-05
 
 ### Added

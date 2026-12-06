@@ -71,7 +71,7 @@ def test_inprocess_jsonl_and_content_length_framing() -> None:
     body_part = out_bytes.split(b"\r\n\r\n", 1)[1]
     parsed = json.loads(body_part.decode("utf-8"))
     assert parsed["result"]["serverInfo"]["name"] == "a2a-iq-mcp"
-    assert parsed["result"]["serverInfo"]["version"] == "2.1.0"
+    assert parsed["result"]["serverInfo"]["version"] == "2.2.0"
 
 
 def test_protocol_version_fallback_and_error_codes() -> None:
@@ -139,7 +139,7 @@ def test_real_subprocess_stdio_full_e2e_session() -> None:
         assert len(r_res["result"]["resources"]) == 2
 
         r_prompts = rpc({"jsonrpc": "2.0", "id": 4, "method": "prompts/list"})
-        assert len(r_prompts["result"]["prompts"]) == 6
+        assert len(r_prompts["result"]["prompts"]) == 7
 
         r_start = rpc(
             {
@@ -230,7 +230,7 @@ def test_mcpb_offline_bundle_unpack_external_tempdir_cwd_and_sub50ms_boot(tmp_pa
             zf.extractall(unpack_dir)
 
         loaded_manifest = json.loads((unpack_dir / "manifest.json").read_text(encoding="utf-8"))
-        assert loaded_manifest["version"] == "2.1.0"
+        assert loaded_manifest["version"] == "2.2.0"
         assert loaded_manifest["icon"] == "icon.png"
         assert (unpack_dir / "icon.png").stat().st_size > 2048
         assert loaded_manifest["server"]["mcp_config"]["args"] == [
@@ -272,7 +272,7 @@ def test_mcpb_offline_bundle_unpack_external_tempdir_cwd_and_sub50ms_boot(tmp_pa
             proc.stdin.write(init_line)
             proc.stdin.flush()
             first_resp = json.loads(proc.stdout.readline().decode("utf-8"))
-            assert first_resp["result"]["serverInfo"]["version"] == "2.1.0"
+            assert first_resp["result"]["serverInfo"]["version"] == "2.2.0"
 
             # 2. Measure pure MCP server roundtrip latency (< 50ms!) from external cwd with 0 env vars
             t0 = time.perf_counter()
@@ -285,7 +285,7 @@ def test_mcpb_offline_bundle_unpack_external_tempdir_cwd_and_sub50ms_boot(tmp_pa
             rpc_ms = (time.perf_counter() - t0) * 1000.0
 
             assert len(r_tools["result"]["tools"]) == 13
-            assert len(r_prompts["result"]["prompts"]) == 6
+            assert len(r_prompts["result"]["prompts"]) == 7
             assert len(r_resources["result"]["resources"]) == 2
             assert rpc_ms < 50.0, f"Expected <50ms stdio handshake/dispatch, got {rpc_ms:.2f}ms"
         finally:

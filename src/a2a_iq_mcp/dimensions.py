@@ -1957,7 +1957,7 @@ def get_reference_tiers_doc() -> dict[str, Any]:
     """Return full reference specification for `iq_reference_tiers`."""
     return {
         "benchmark_suite": "a2a-iq-mcp",
-        "suite_version": "2.1.0",
+        "suite_version": "2.2.0",
         "modes": {
             "quick": {"question_count": 8, "items_per_dimension": 1},
             "full": {"question_count": 24, "items_per_dimension": 3},
@@ -2001,7 +2001,7 @@ def get_reference_leaderboard_profiles() -> dict[str, Any]:
     """Return calibrated reference agent profiles (`IQ 72` to `IQ 160`) for MCP resources."""
     return {
         "resource_uri": "a2a-iq://leaderboard/reference-tiers",
-        "suite_version": "2.1.0",
+        "suite_version": "2.2.0",
         "scale": {"min_iq": 60, "mean_iq": 100, "sd": 15, "max_iq": 160},
         "profiles": [
             {
@@ -2105,11 +2105,11 @@ def get_reference_leaderboard_profiles() -> dict[str, Any]:
 
 
 def get_rubric_markdown_v1_1() -> str:
-    """Return detailed Markdown rubric of `D1..D8` weights & test vectors (`v2.1.0` / `v1.1` URI)."""
+    """Return detailed Markdown rubric of `D1..D8` weights & test vectors (`v2.2.0` / `v1.1` URI)."""
     lines = [
-        "# A2A v1.0.1 & MCP 2026-07-28 Deterministic IQ Rubric (`v2.1.0`)",
+        "# A2A v1.0.1 & MCP 2026-07-28 Deterministic IQ Rubric (`v2.2.0`)",
         "",
-        "- **Resource URI:** `a2a-iq://rubric/8-dimensions-v1.1` (v1.1.0 / v2.1.0 compatible)",
+        "- **Resource URI:** `a2a-iq://rubric/8-dimensions-v1.1` (v1.1.0 / v2.2.0 compatible)",
         "- **Modes:** `quick` (`8` items), `full` (`24` items), `gauntlet` (`40` items)",
         "- **Scale:** `60 - 160` (`Mean = 100`, `SD = 15`, total basis weight = `1000`)",
         "- **Interactive Browser Lab:** https://khoaphan.dev/a2a-iq/",

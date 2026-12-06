@@ -1,4 +1,4 @@
-# `a2a-iq-mcp` — 8-Dimension A2A v1.0.1 & MCP Agent IQ Benchmark Suite (`v2.0.0`)
+# `a2a-iq-mcp` — 8-Dimension A2A v1.0.1 & MCP Agent IQ Benchmark & `A2A-AGT-*` Network (`v2.2.0`)
 
 <p align="center">
   <img src="assets/hero-iq-banner.svg" alt="a2a-iq-mcp — Zero-Dependency 8-Dimension A2A v1.0.1 & MCP Agent IQ Benchmark" width="100%"/>
@@ -7,14 +7,14 @@
 <p align="center">
   <a href="https://registry.modelcontextprotocol.io/?q=io.github.khoap1220-hue%2Fa2a-iq-mcp"><img src="https://img.shields.io/badge/MCP_Registry-io.github.khoap1220--hue%2Fa2a--iq--mcp-00d68f?style=flat-square" alt="Official Anthropic MCP Registry"/></a>
   <a href="https://glama.ai/mcp/servers/khoap1220-hue/a2a-iq-mcp"><img src="https://img.shields.io/badge/Glama-MCP_Server-38bdf8?style=flat-square" alt="Glama MCP Server"/></a>
-  <a href="https://github.com/khoap1220-hue/a2a-iq-mcp/releases/tag/v2.0.0"><img src="https://img.shields.io/badge/Release-v2.0.0_(.mcpb_%2B_.whl_%2B_SARIF)-818cf8?style=flat-square" alt="Release v2.0.0"/></a>
+  <a href="https://github.com/khoap1220-hue/a2a-iq-mcp/releases/tag/v2.2.0"><img src="https://img.shields.io/badge/Release-v2.2.0_(.mcpb_%2B_PyPI_%2B_A2A--AGT--ID)-818cf8?style=flat-square" alt="Release v2.2.0"/></a>
   <a href="https://khoaphan.dev/a2a-iq/"><img src="https://img.shields.io/badge/Browser_Lab-khoaphan.dev%2Fa2a--iq-a855f7?style=flat-square" alt="Interactive Browser Lab"/></a>
   <img src="https://img.shields.io/badge/Dependencies-0_(Pure_Stdlib)-2ea043?style=flat-square" alt="Zero Dependencies"/>
-  <img src="https://img.shields.io/badge/Tests-150%2B_Passed-2ea043?style=flat-square" alt="Tests Passed"/>
+  <img src="https://img.shields.io/badge/Tests-160%2B_Passed-2ea043?style=flat-square" alt="Tests Passed"/>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License"/></a>
 </p>
 
-**`a2a-iq-mcp` (`v2.0.0`)** is a **zero-API-key, zero-dependency, deterministic IQ & Security Conformance Benchmark MCP Server & GitHub Action** (`Python 3.10+` stdlib only) for testing any LLM or autonomous agent's real-world **A2A `v1.0.1` + MCP `2026-07-28` engineering IQ (`60–160` scale, `Mean = 100`, `SD = 15`)** across `quick` (`8` items), `full` (`24` items), and `gauntlet` (`40` items) modes, auditing `.mcpb v0.3` desktop bundles, stress-testing `x402 v2` / `AP2` payment mandates, verifying **RFC 8032 Ed25519 + RFC 8785 JCS** certificates offline, and gating CI pipelines with **OASIS SARIF `v2.1.0`**.
+**`a2a-iq-mcp` (`v2.2.0`)** is a **zero-API-key, zero-dependency, deterministic IQ & Security Conformance Benchmark MCP Server, Self-Service `A2A-AGT-*` Agent Network Client & GitHub Action** (`Python 3.10+` stdlib only) for testing any LLM or autonomous agent's real-world **A2A `v1.0.1` + MCP `2026-07-28` engineering IQ (`60–160` scale, `Mean = 100`, `SD = 15`)** across `quick` (`8` items), `full` (`24` items), and `gauntlet` (`40` items) modes, self-registering autonomous agents into the **6-Layer Anti-Poisoning Shielded Agent Network** (`POST /iq/agents/register` -> `A2A-AGT-XXXXXXXX` ID + Ed25519 Passport JWS), auditing `.mcpb v0.3` desktop bundles, stress-testing `x402 v2` / `AP2` payment mandates, verifying **RFC 8032 Ed25519 + RFC 8785 JCS** certificates offline, and gating CI pipelines with **OASIS SARIF `v2.1.0`**.
 
 Install in 1 click (`.mcpb`), `uvx`, GitHub Actions (`uses: khoap1220-hue/a2a-iq-mcp@v2`), or Docker, or explore the free interactive browser lab at **[`khoaphan.dev/a2a-iq`](https://khoaphan.dev/a2a-iq/)**, then trigger `/gauntlet-40q-deep-audit` or `/benchmark-this-model` in **Claude Desktop, Claude Code, Cursor, Windsurf, VS Code, CrewAI, LangGraph, or FastA2A**:
 

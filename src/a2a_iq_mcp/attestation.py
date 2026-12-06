@@ -51,6 +51,14 @@ TRUSTED_IQ_JWKS: dict[str, Any] = {
             "alg": "EdDSA",
             "x": "vWuh6E-HZLPctvyPNE2RzciZOPJpX-5ZtOudbx9lH5k",
         },
+        {
+            "kty": "OKP",
+            "crv": "Ed25519",
+            "kid": "khoaphan-dev-ed25519-2026-12-v5",
+            "use": "sig",
+            "alg": "EdDSA",
+            "x": "2DAXTnBO3XiMVh2uyOQX1qNiotXpC4ti92hMfEGesFI",
+        },
     ]
 }
 

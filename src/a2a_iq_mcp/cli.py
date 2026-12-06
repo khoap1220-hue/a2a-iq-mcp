@@ -1,4 +1,4 @@
-"""Command-line interface for `a2a-iq-mcp` (`v2.1.0`)."""
+"""Command-line interface for `a2a-iq-mcp` (`v2.2.0`)."""
 
 from __future__ import annotations
 
@@ -85,7 +85,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_lb = sub.add_parser("leaderboard", help="Query live Cloudflare D1 zero-PII A2A-IQ leaderboard & D1..D8 stats.")
     p_lb.add_argument("--mode", choices=["all", "quick", "full", "gauntlet"], default="all")
     p_lb.add_argument("--summary", action="store_true", help="Fetch D1..D8 telemetry summary instead of leaderboard.")
+    p_lb.add_argument("--agents", action="store_true", help="Fetch the shielded A2A-AGT-* registered agent directory.")
     p_lb.add_argument("--json", action="store_true", help="Emit JSON output.")
+
+    p_reg = sub.add_parser("register", help="Self-register an agent into the A2A-IQ network and mint an A2A-AGT-* ID.")
+    p_reg.add_argument("--name", required=True, help="Agent display name (<= 80 chars).")
+    p_reg.add_argument("--model-family", default="", help="Optional underlying LLM family.")
+    p_reg.add_argument("--framework", default="mcp", help="Agent framework tag (default: mcp).")
+    p_reg.add_argument("--start-mode", choices=["", "quick", "full", "gauntlet"], default="quick")
+    p_reg.add_argument("--json", action="store_true", help="Emit full registration JSON.")
 
     return parser
 
@@ -197,10 +205,20 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if cmd == "leaderboard":
-        act = "summary" if args.summary else "leaderboard"
+        act = "directory" if args.agents else ("summary" if args.summary else "leaderboard")
         doc = run_cloud_arena(action=act, mode=args.mode)
         if args.json:
             sys.stdout.write(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
+        elif act == "directory":
+            sys.stdout.write(
+                f"a2a-iq-mcp v{__version__} Agent Network (backend={doc.get('storage_backend')}, "
+                f"registered={doc.get('total_registered', 0)}, evaluated={doc.get('total_evaluated', 0)})\n"
+            )
+            for idx, row in enumerate(doc.get("agents", [])[:10], start=1):
+                sys.stdout.write(
+                    f"  #{idx} {row.get('agent_id')} {row.get('agent_name')}: "
+                    f"Best IQ {row.get('best_iq')}/160 ({row.get('trust_tier')})\n"
+                )
         else:
             sys.stdout.write(
                 f"a2a-iq-mcp v{__version__} Live Arena ({act}, backend={doc.get('storage_backend')}, "
@@ -208,6 +226,23 @@ def main(argv: list[str] | None = None) -> int:
             )
             for idx, row in enumerate(doc.get("leaderboard", [])[:10], start=1):
                 sys.stdout.write(f"  #{idx} {row.get('model')}: IQ {row.get('iq')} ({row.get('tier')})\n")
+        return 0
+
+    if cmd == "register":
+        doc = run_cloud_arena(
+            action="register",
+            model_name=args.name,
+            model_family=args.model_family,
+            framework=args.framework,
+            start_mode=args.start_mode,
+        )
+        if args.json:
+            sys.stdout.write(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
+        else:
+            sys.stdout.write(
+                f"Registered {doc.get('agent_id')} ({doc.get('agent_name')}) | "
+                f"claim_token={doc.get('claim_token')} | profile={doc.get('profile_url')}\n"
+            )
         return 0
 
     return 1

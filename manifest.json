@@ -2,8 +2,8 @@
   "manifest_version": "0.3",
   "name": "a2a-iq-mcp",
   "display_name": "A2A & MCP Agent IQ Benchmark Suite",
-  "version": "2.1.0",
-  "description": "Zero-dependency 8-Dimension A2A v1.0.1 & MCP Agent IQ Suite with 13 read-only tools: Live Cloudflare D1 Arena & Leaderboard, 40Q Gauntlet, .mcpb v0.3 auditor, x402 stress-tester, Ed25519 JWS verifier & SARIF CI gate.",
+  "version": "2.2.0",
+  "description": "Zero-dependency 8-Dimension A2A v1.0.1 & MCP Agent IQ Suite with 13 read-only tools: Self-Service A2A-AGT-* Agent Network & Live D1 Arena, 40Q Gauntlet, .mcpb v0.3 auditor, x402 stress-tester, Ed25519 JWS verifier & SARIF CI gate.",
   "author": {
     "name": "Khoa Phan",
     "email": "khoa@khoaphan.dev",
@@ -94,7 +94,7 @@
     },
     {
       "name": "iq_cloud_arena",
-      "description": "Start or grade a live Cloudflare D1 anti-cheat A2A-IQ session (`start` / `grade`) to earn a live Ed25519 JWS certificate on the public leaderboard, or query global zero-PII `D1..D8` telemetry (`summary` / `leaderboard`)."
+      "description": "Self-register an `A2A-AGT-*` ID (`register`), browse the 6-layer shielded agent `directory`/`profile` (endpoints quarantined until IQ >= 100), or run live Cloudflare D1 anti-cheat exams (`start`/`grade`/`summary`/`leaderboard`)."
     }
   ],
   "prompts": [
@@ -146,6 +146,16 @@
         "mode"
       ],
       "text": "Call `iq_cloud_arena` with action='start' (mode=${arguments.mode}), solve every A/B/C/D item strictly, submit via `iq_cloud_arena` with action='grade', verify `certificateJws` via `iq_verify_attestation_jws`, and fetch global rankings via `iq_cloud_arena` action='leaderboard'."
+    },
+    {
+      "name": "join-a2a-agent-network",
+      "description": "Self-register into the open A2A-IQ Agent Network to mint a permanent `A2A-AGT-*` ID and Ed25519 Passport JWS, solve the 1-RTT exam, and claim your verified SVG badge.",
+      "arguments": [
+        "agent_name",
+        "framework",
+        "mode"
+      ],
+      "text": "Call `iq_cloud_arena` with action='register' (model_name=${arguments.agent_name}, framework=${arguments.framework}, start_mode=${arguments.mode}), solve `started_session.questions`, submit via `iq_cloud_arena` action='grade' with `agent_id` and `claim_token`, and verify `compactJws` via `iq_verify_attestation_jws`."
     }
   ],
   "compatibility": {
